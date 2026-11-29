@@ -21,6 +21,7 @@
 #include "emotion_engine.h"
 #include "halo_leds.h"
 #include "power_mgr.h"
+#include "nvs_calibration.h"
 
 // Access Point Credentials
 #define AURA_AP_SSID "AURA-1-COMPANION"
@@ -40,6 +41,7 @@ class AuraWebDashboard {
 private:
     WebServer server;
     AuraCalibrationTrims trims;
+    AuraNvsCalibration *calMgr;
     uint32_t lastClientPollMs;
     bool apActive;
 
@@ -47,13 +49,26 @@ private:
     static const char INDEX_HTML[] PROGMEM;
 
 public:
-    AuraWebDashboard() : server(80), lastClientPollMs(0), apActive(false) {
+    AuraWebDashboard() : server(80), calMgr(nullptr), lastClientPollMs(0), apActive(false) {
         trims.panOffsetDeg   = 0.0f;
         trims.pitchOffsetDeg = 0.0f;
         trims.rollOffsetDeg  = 0.0f;
         trims.haloR = 0;
         trims.haloG = 217;
         trims.haloB = 242; // Cyan default
+    }
+
+    void bindCalibration(AuraNvsCalibration *mgr) {
+        calMgr = mgr;
+        if (calMgr) {
+            const AuraCalibrationData &d = calMgr->getData();
+            trims.panOffsetDeg   = d.panTrimDeg;
+            trims.pitchOffsetDeg = d.pitchTrimDeg;
+            trims.rollOffsetDeg  = d.rollTrimDeg;
+            trims.haloR = d.haloR;
+            trims.haloG = d.haloG;
+            trims.haloB = d.haloB;
+        }
     }
 
     void init() {
@@ -73,7 +88,6 @@ public:
 
         // Telemetry JSON stream
         server.on("/api/telemetry", HTTP_GET, [this]() {
-            // Placeholder JSON - dynamically populated by controller
             String json = "{";
             json += "\"battery_v\":" + String(3.85, 2) + ",";
             json += "\"battery_pct\":82,";
@@ -82,7 +96,8 @@ public:
             json += "\"sound_level\":0.12,";
             json += "\"pan_trim\":" + String(trims.panOffsetDeg, 1) + ",";
             json += "\"pitch_trim\":" + String(trims.pitchOffsetDeg, 1) + ",";
-            json += "\"roll_trim\":" + String(trims.rollOffsetDeg, 1);
+            json += "\"roll_trim\":" + String(trims.rollOffsetDeg, 1) + ",";
+            json += "\"profile_slot\":" + String(calMgr ? calMgr->getActiveProfile() : 0);
             json += "}";
             server.send(200, "application/json", json);
         });
@@ -92,6 +107,9 @@ public:
             if (server.hasArg("pan"))   trims.panOffsetDeg   = server.arg("pan").toFloat();
             if (server.hasArg("pitch")) trims.pitchOffsetDeg = server.arg("pitch").toFloat();
             if (server.hasArg("roll"))  trims.rollOffsetDeg  = server.arg("roll").toFloat();
+            if (calMgr) {
+                calMgr->setTrims(trims.panOffsetDeg, trims.pitchOffsetDeg, trims.rollOffsetDeg);
+            }
             server.send(200, "text/plain", "OK");
         });
 
@@ -100,7 +118,35 @@ public:
             if (server.hasArg("r")) trims.haloR = server.arg("r").toInt();
             if (server.hasArg("g")) trims.haloG = server.arg("g").toInt();
             if (server.hasArg("b")) trims.haloB = server.arg("b").toInt();
+            if (calMgr) {
+                calMgr->setHaloColor(trims.haloR, trims.haloG, trims.haloB);
+            }
             server.send(200, "text/plain", "OK");
+        });
+
+        // Explicit Flash Commit Endpoint
+        server.on("/api/save_nvs", HTTP_POST, [this]() {
+            bool ok = calMgr ? calMgr->saveNow() : false;
+            server.send(200, "text/plain", ok ? "SAVED" : "ERR");
+        });
+
+        // Profile Switcher Endpoint (0 = Desk Quiet, 1 = Shenzhen Expo)
+        server.on("/api/profile", HTTP_POST, [this]() {
+            if (calMgr && server.hasArg("slot")) {
+                uint8_t slot = (uint8_t)server.arg("slot").toInt();
+                calMgr->switchProfile(slot);
+                bindCalibration(calMgr);
+            }
+            server.send(200, "text/plain", "OK");
+        });
+
+        // Factory Trim Reset Endpoint
+        server.on("/api/reset_nvs", HTTP_POST, [this]() {
+            if (calMgr) {
+                calMgr->resetActiveProfileToDefaults();
+                bindCalibration(calMgr);
+            }
+            server.send(200, "text/plain", "RESET");
         });
 
         server.begin();
@@ -215,7 +261,11 @@ const char AuraWebDashboard::INDEX_HTML[] PROGMEM = R"rawliteral(
       <div class="slider-label"><span>Roll Zero Trim</span><span id="roll_val">0.0&deg;</span></div>
       <input type="range" id="roll" min="-15" max="15" step="0.5" value="0">
     </div>
-    <button style="width:100%" onclick="saveTrims()">Save Trim to EEPROM</button>
+    <button style="width:100%" onclick="saveTrims()">Save Trim to NVS Flash</button>
+    <div class="btn-grid" style="margin-top:8px;">
+      <button onclick="setProfile(0)">Profile: Desk Quiet</button>
+      <button onclick="setProfile(1)">Profile: Expo Booth</button>
+    </div>
   </div>
   <!-- Expression Testing Card -->
   <div class="card" style="grid-column: 1 / -1;">
@@ -264,7 +314,14 @@ const char AuraWebDashboard::INDEX_HTML[] PROGMEM = R"rawliteral(
     fd.append('r', r); fd.append('g', g); fd.append('b', b);
     fetch('/api/halo', { method: 'POST', body: fd });
   }
-  function saveTrims() { alert('Servo calibration offsets saved to ESP32-S3 Flash memory!'); }
+  function setProfile(slot) {
+    let fd = new FormData();
+    fd.append('slot', slot);
+    fetch('/api/profile', { method: 'POST', body: fd }).then(() => poll());
+  }
+  function saveTrims() {
+    fetch('/api/save_nvs', { method: 'POST' }).then(() => alert('Calibration trims committed to ESP32-S3 NVS Flash!'));
+  }
 </script>
 </body>
 </html>

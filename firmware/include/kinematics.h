@@ -56,12 +56,32 @@ private:
     uint32_t moveDurationMs;
     bool isMoving;
 
+    // NVS mechanical spline trims & dynamic offsets (e.g. purr vibration)
+    float panTrimDeg;
+    float pitchTrimDeg;
+    float rollTrimDeg;
+
+    void writeServoOutputs() {
+        float finalPan   = constrain(currentPanAngle + panTrimDeg, (float)SERVO_PAN_MIN, (float)SERVO_PAN_MAX);
+        float finalPitch = currentPitchAngle + pitchTrimDeg;
+        float finalRoll  = currentRollAngle + rollTrimDeg;
+
+        // left and right servos push or pull together for pitch, opposite for roll
+        float leftTiltAngle  = constrain(90.0f + finalPitch + finalRoll, (float)SERVO_TILT_MIN, (float)SERVO_TILT_MAX);
+        float rightTiltAngle = constrain(90.0f - finalPitch + finalRoll, (float)SERVO_TILT_MIN, (float)SERVO_TILT_MAX);
+
+        servoPan.write((int)finalPan);
+        servoTiltL.write((int)leftTiltAngle);
+        servoTiltR.write((int)rightTiltAngle);
+    }
+
 public:
     AuraKinematics() :
         currentPanAngle(90.0f), currentPitchAngle(0.0f), currentRollAngle(0.0f),
         targetPanAngle(90.0f), targetPitchAngle(0.0f), targetRollAngle(0.0f),
         startPanAngle(90.0f), startPitchAngle(0.0f), startRollAngle(0.0f),
-        moveStartTime(0), moveDurationMs(300), isMoving(false) {}
+        moveStartTime(0), moveDurationMs(300), isMoving(false),
+        panTrimDeg(0.0f), pitchTrimDeg(0.0f), rollTrimDeg(0.0f) {}
 
     void init() {
         servoPan.attach(PIN_SERVO_PAN, 500, 2500);
@@ -94,6 +114,16 @@ public:
         return t < 0.5f ? 4.0f * t * t * t : 1.0f - powf(-2.0f * t + 2.0f, 3.0f) / 2.0f;
     }
 
+    // Apply mechanical trim offsets (and purr micro-oscillation) in degrees
+    void setTrimOffsets(float panDeg, float pitchDeg, float rollDeg) {
+        panTrimDeg   = constrain(panDeg, -15.0f, 15.0f);
+        pitchTrimDeg = constrain(pitchDeg, -15.0f, 15.0f);
+        rollTrimDeg  = constrain(rollDeg, -15.0f, 15.0f);
+        if (!isMoving) {
+            writeServoOutputs();
+        }
+    }
+
     // update servo angles along the eased curve
     void update(float dt = 0.02f) {
         if (!isMoving) return;
@@ -112,22 +142,15 @@ public:
         currentPitchAngle = startPitchAngle + (targetPitchAngle - startPitchAngle) * eased;
         currentRollAngle = startRollAngle + (targetRollAngle - startRollAngle) * eased;
 
-        // calculate differential servo angles
-        // left and right servos push or pull together for pitch, opposite for roll
-        float leftTiltAngle  = 90.0f + currentPitchAngle + currentRollAngle;
-        float rightTiltAngle = 90.0f - currentPitchAngle + currentRollAngle;
-
-        leftTiltAngle = constrain(leftTiltAngle, (float)SERVO_TILT_MIN, (float)SERVO_TILT_MAX);
-        rightTiltAngle = constrain(rightTiltAngle, (float)SERVO_TILT_MIN, (float)SERVO_TILT_MAX);
-
-        servoPan.write((int)currentPanAngle);
-        servoTiltL.write((int)leftTiltAngle);
-        servoTiltR.write((int)rightTiltAngle);
+        writeServoOutputs();
     }
 
     float getPan() const { return currentPanAngle - 90.0f; }
     float getPitch() const { return currentPitchAngle; }
     float getRoll() const { return currentRollAngle; }
+    float getPanTrim() const { return panTrimDeg; }
+    float getPitchTrim() const { return pitchTrimDeg; }
+    float getRollTrim() const { return rollTrimDeg; }
 };
 
 #endif // AURA_KINEMATICS_H

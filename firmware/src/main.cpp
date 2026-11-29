@@ -32,6 +32,7 @@
 #include "espnow_mesh.h"
 #include "sleep_manager.h"
 #include "power_mgr.h"
+#include "nvs_calibration.h"
 #include "web_dashboard.h"
 
 // Hardware subsystem modules
@@ -46,6 +47,7 @@ AuraExplorationEngine explorationEngine;
 AuraEspNowMesh      peerMesh;
 AuraSleepManager    sleepManager;
 AuraPowerManager    powerManager;
+AuraNvsCalibration  nvsCalibration;
 AuraWebDashboard    webDashboard;
 
 // FreeRTOS Task Handles & Synchronization
@@ -73,8 +75,9 @@ void TaskCore0_PerceptionAndComms(void *pvParameters) {
         sensorEngine.update();
         const SensorReadings &localReadings = sensorEngine.getReadings();
 
-        // 2. Poll 18650 battery power management
+        // 2. Poll 18650 battery power management & NVS flash calibration/profile button
         powerManager.update(now);
+        nvsCalibration.update(now);
 
         // 3. Thread-safe copy of sensor data for Core 1 consumer
         if (xSemaphoreTake(sensorMutex, pdMS_TO_TICKS(4)) == pdTRUE) {
@@ -217,11 +220,18 @@ void setup() {
     explorationEngine.init(startupTime);
     Serial.println("[AURA] Behavior, exploration and emotion engine online");
 
-    // 6. Initialize SoftAP Web Dashboard, ESP-NOW Peer Mesh, and Sleep Manager
+    // 6. Load NVS Flash Calibration Profiles, SoftAP Dashboard, ESP-NOW Mesh, and Sleep Manager
+    nvsCalibration.init();
+    webDashboard.bindCalibration(&nvsCalibration);
+    kinematics.setTrimOffsets(
+        nvsCalibration.getPanTrim(),
+        nvsCalibration.getPitchTrim(),
+        nvsCalibration.getRollTrim()
+    );
     webDashboard.init();
     peerMesh.init(1);
     sleepManager.init();
-    Serial.println("[AURA] SoftAP Web Dashboard, ESP-NOW Mesh & Sleep Manager active");
+    Serial.println("[AURA] NVS Calibration, SoftAP Dashboard, ESP-NOW Mesh & Sleep Manager active");
 
     // Initialize FreeRTOS Task Watchdog Timer (TWDT)
     esp_task_wdt_init(3, true); // 3-second watchdog panic reset

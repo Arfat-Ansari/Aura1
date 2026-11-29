@@ -33,6 +33,7 @@ Aura1/
     aura_cable_guides_printready.stl      # Turntable neck cable harness guide and strain relief sleeve
     aura_desk_stand_printready.stl        # Anti-vibration desktop weighted docking stand with acoustic cutout
     aura_battery_door_printready.stl      # Quick-release magnetic battery service hatch door
+    aura_strain_clamp_printready.stl      # Internal chassis wire strain-relief bridge and calibration switch mount
     aura_assembly.blend                   # Full Blender 4.2 parametric 3D CAD assembly
   hardware/
     circuit_architecture.md               # Complete electrical power and PCB design specification
@@ -64,9 +65,16 @@ Aura1/
       espnow_mesh.h                     # Multi-robot ESP-NOW peer handshake and swarm interaction
       web_dashboard.h                   # Wireless SoftAP telemetry and calibration dashboard
       sleep_manager.h                   # Deep-sleep power optimization and sub-12mA wake stubs
+      nvs_calibration.h                 # Wear-leveled NVS flash calibration trims and dual profiles
     src/
       main.cpp                          # Dual-core FreeRTOS main loop and task scheduler
   images/
+    aura_day21_1_color_nvs_calibration_showcase.png # AURA-1 aligned at zero datum alongside SoftAP NVS calibration telemetry
+    aura_day21_2_color_strain_bridge_closeup.png # Macro inside torso showing strain-relief arch bridge and M3 standoff mounting
+    aura_day21_3_color_expo_profile_active.png # Active Shenzhen Expo booth profile with electric cyan halo and alert pose
+    aura_day21_4_design_strain_clamp_wireframe.png # CAD wireframe blueprint of strain-relief bridge, saddle channels, and lightpipes
+    aura_day21_5_design_internal_routing_cutaway.png # Internal chassis stack cutaway verifying ESP32-S3 RF and bearing clearance
+    aura_day21_6_design_exploded_cal_chassis_iso.png # Exploded CAD view of base, carrier PCB, strain bridge, clamp bar, and cowl
     aura_day20_1_color_sleep_mode_showcase.png # AURA-1 in quiescent deep-sleep standby with dimmed halo and drooped head pose
     aura_day20_2_color_battery_door_closeup.png # Undercarriage macro closeup of magnetic quick-release battery service door
     aura_day20_3_color_wake_stub_reaction.png # Instantaneous capacitive wake event transitioning companion to active tracking
@@ -355,6 +363,13 @@ AURA 1 uses the multi-zone Region of Interest (ROI) capabilities of the ST VL53L
     - Infill: 20% gyroid
     - Note: Snap-and-latch maintenance hatch (71.2mm x 24.2mm x 2.4mm) covering the undercarriage 18650 Li-ion battery compartment. Integrates 2x N52 neodymium magnet pockets (5.1mm dia x 2.2mm depth), 2x rear alignment interlocking tabs, ergonomic textured thumb grip bevel, and recess for internal 1.0mm EVA anti-vibration cell clamping pad. Enables rapid battery replacement without chassis disassembly.
 
+12. Internal Chassis Strain-Relief Bridge (`aura_strain_clamp_printready.stl`):
+    - Material: Dark Slate PETG or Tough PLA
+    - Layer height: 0.16mm
+    - Perimeters: 4 walls
+    - Infill: 30% gyroid
+    - Note: Spanning structural cable bridge (74.2mm span across 67mm rear M3 PCB standoff pitch) arched at Z=22mm to maintain 6.4mm RF keepout clearance above the ESP32-S3 antenna and 6.5mm vertical clearance below the 608ZZ bearing neck turntable. Integrates 3 serrated harness channels (servo bundle, 10-wire shielded SPI/I2C head trunk, I2S/touch leads) secured under a dual M2 screw-down clamp bar, plus a rear cantilever cradle for a 6x6mm tactile profile reset pushbutton and dual polycarbonate optical status lightpipes.
+
 ## Bill of Materials and Real-World Manufacturing Budget
 
 AURA 1 is designed to be affordable to build for high-school students, makers, and hobbyists. Below is the itemized cost breakdown comparing in-house 3D printing against ordering parts from commercial 3D printing service bureaus in India.
@@ -528,6 +543,25 @@ To maximize untethered operating time on a single 3000mAh 18650 Li-ion charge, A
    - Undercarriage maintenance door (`cad/aura_battery_door_printready.stl`, 71.2mm x 24.2mm x 2.4mm) secured by two 5x2mm N52 neodymium disc magnets paired with dual interlocking chassis retention tabs.
    - Includes internal 1.0mm EVA foam cell cushion that eliminates cell rattling while absorbing mechanical shocks from desktop vibrations.
    - Allows toolless 18650 cell swapping in under 5 seconds without unscrewing the base chassis or disturbing internal wiring.
+
+## Non-Volatile Calibration Profiles and Internal Wire Strain Relief
+
+Mechanical servo spline tolerances make every MG90S horn sit a few degrees off-center at power-on. AURA 1 pairs wear-leveled NVS Flash calibration storage (`nvs_calibration.h`) with a rigid internal wiring strain-relief bridge (`aura_strain_clamp_printready.stl`):
+
+1. CRC32-Verified NVS Trim Storage (`nvs_calibration.h`):
+   - Persists +/-15.0 deg mechanical zero trims for Pan, Tilt-L, and Tilt-R differential axes inside dedicated ESP32-S3 Preferences flash partitions.
+   - Protects calibration structs with hardware ROM CRC32 validation (`esp_rom_crc32_le`) so corrupted power-loss frames safely recover defaults.
+   - Uses a 1200ms debounced dirty-flag commit strategy so real-time SoftAP dashboard slider adjustments update `AuraKinematics::setTrimOffsets()` instantly in RAM without premature flash wear.
+
+2. Dual Profile Architecture (Desk Quiet vs. Shenzhen Expo):
+   - Profile 0 (`PROFILE_DESK_QUIET`): Cyan halo (`#00D9F2`), gentler servo easing (`0.12`), and standard 300s deep-sleep idle timeout for bedroom/desk use.
+   - Profile 1 (`PROFILE_SHENZHEN_EXPO`): High-visibility booth glow (`#40EBFF`), faster servo agility (`0.18`), tuned capacitive touch rejection threshold (`0.68`), and extended 600s sleep window for noisy maker exhibits.
+   - Accessible both via the SoftAP web UI (`/api/profile`, `/api/save_nvs`, `/api/reset_nvs`) and physically through a rear 6x6mm tactile pushbutton on `GPIO 13` (short press toggles slot, 2.5s hold restores factory center trims).
+
+3. Spanning Wire Strain-Relief Bridge and Lightpipes (`cad/aura_strain_clamp_printready.stl`):
+   - Bolts onto the two rear M3 carrier board standoffs (`X = +/-33.5mm, Y = +23.5mm`), bridging high above the ESP32-S3 inverted-F Wi-Fi/ESP-NOW antenna keepout zone.
+   - Separates high-current MG90S servo PWM wires from the 10-conductor shielded display/ToF harness and I2S audio/touch leads inside serrated saddle grooves before passing upward into the central `608ZZ` neck bore.
+   - Extends a rear service cradle positioning the calibration button and two 2.0mm polycarbonate status lightpipes flush above the rear USB-C cutout.
 
 ## Production Carrier Board PCB and Manufacturing Hardware
 
