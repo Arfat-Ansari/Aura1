@@ -22,6 +22,7 @@
 #include "halo_leds.h"
 #include "power_mgr.h"
 #include "nvs_calibration.h"
+#include "diagnostics.h"
 
 // Access Point Credentials
 #define AURA_AP_SSID "AURA-1-COMPANION"
@@ -42,6 +43,7 @@ private:
     WebServer server;
     AuraCalibrationTrims trims;
     AuraNvsCalibration *calMgr;
+    AuraDiagnostics *diagMgr;
     uint32_t lastClientPollMs;
     bool apActive;
 
@@ -49,7 +51,7 @@ private:
     static const char INDEX_HTML[] PROGMEM;
 
 public:
-    AuraWebDashboard() : server(80), calMgr(nullptr), lastClientPollMs(0), apActive(false) {
+    AuraWebDashboard() : server(80), calMgr(nullptr), diagMgr(nullptr), lastClientPollMs(0), apActive(false) {
         trims.panOffsetDeg   = 0.0f;
         trims.pitchOffsetDeg = 0.0f;
         trims.rollOffsetDeg  = 0.0f;
@@ -69,6 +71,10 @@ public:
             trims.haloG = d.haloG;
             trims.haloB = d.haloB;
         }
+    }
+
+    void bindDiagnostics(AuraDiagnostics *mgr) {
+        diagMgr = mgr;
     }
 
     void init() {
@@ -149,6 +155,12 @@ public:
             server.send(200, "text/plain", "RESET");
         });
 
+        // 4-Hour Burn-In Thermal & FreeRTOS Diagnostics Stream
+        server.on("/api/diagnostics", HTTP_GET, [this]() {
+            String json = diagMgr ? diagMgr->buildDiagnosticsJson() : "{\"status\":\"unavailable\"}";
+            server.send(200, "application/json", json);
+        });
+
         server.begin();
         apActive = true;
         Serial.println("[AURA Web] HTTP REST server listening on port 80");
@@ -180,7 +192,7 @@ public:
             json += "\"battery_v\":" + String(batteryVoltage, 2) + ",";
             json += "\"battery_pct\":" + String(batteryPct) + ",";
             json += "\"distance_mm\":" + String(s.distanceMm) + ",";
-            json += "\"sound_level\":" + String(s.soundLevel, 2) + ",";
+            json += "\"sound_level\":" + String(s.soundLevelDb, 1) + ",";
             json += "\"mood\":\"" + moodStr + "\",";
             json += "\"is_charging\":" + String(s.isCharging ? "true" : "false") + ",";
             json += "\"head_petted\":" + String(s.headPetted ? "true" : "false") + ",";

@@ -49,6 +49,11 @@ public:
         currentEffect = effect;
     }
 
+    void setBrightness(float normalizedScale) {
+        uint8_t b = (uint8_t)constrain(normalizedScale * 180.0f, 8.0f, 200.0f);
+        FastLED.setBrightness(b);
+    }
+
     void update(uint32_t now) {
         phase += 0.04f;
         if (phase > 2.0f * PI) phase -= 2.0f * PI;

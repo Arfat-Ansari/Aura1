@@ -34,6 +34,7 @@ Aura1/
     aura_desk_stand_printready.stl        # Anti-vibration desktop weighted docking stand with acoustic cutout
     aura_battery_door_printready.stl      # Quick-release magnetic battery service hatch door
     aura_strain_clamp_printready.stl      # Internal chassis wire strain-relief bridge and calibration switch mount
+    aura_travel_cradle_printready.stl     # Snap-fit transit travel cradle and gimbal neck stabilization dock
     aura_assembly.blend                   # Full Blender 4.2 parametric 3D CAD assembly
   hardware/
     circuit_architecture.md               # Complete electrical power and PCB design specification
@@ -66,9 +67,16 @@ Aura1/
       web_dashboard.h                   # Wireless SoftAP telemetry and calibration dashboard
       sleep_manager.h                   # Deep-sleep power optimization and sub-12mA wake stubs
       nvs_calibration.h                 # Wear-leveled NVS flash calibration trims and dual profiles
+      diagnostics.h                     # Continuous 4-hour thermal burn-in monitor and FreeRTOS profiling
     src/
       main.cpp                          # Dual-core FreeRTOS main loop and task scheduler
   images/
+    aura_day22_1_color_travel_cradle_showcase.png # AURA-1 locked inside protective transit travel cradle and gimbal yoke
+    aura_day22_2_color_gimbal_lock_closeup.png # Macro closeup of gooseneck side bumper pads and rear USB-C burn-in window
+    aura_day22_3_color_thermal_burnin_active.png # Warm amber thermal-monitoring aura pulse during continuous bench burn-in
+    aura_day22_4_design_travel_cradle_wireframe.png # CAD orthographic wireframe of transit cradle shell, TPU pads, and vent slots
+    aura_day22_5_design_thermal_airflow_cutaway.png # Cross-section cutaway proving convection airflow and rear port clearance
+    aura_day22_6_design_exploded_transit_stack_iso.png # Exploded CAD stack from cradle feet through chassis, bridge, and cowl
     aura_day21_1_color_nvs_calibration_showcase.png # AURA-1 aligned at zero datum alongside SoftAP NVS calibration telemetry
     aura_day21_2_color_strain_bridge_closeup.png # Macro inside torso showing strain-relief arch bridge and M3 standoff mounting
     aura_day21_3_color_expo_profile_active.png # Active Shenzhen Expo booth profile with electric cyan halo and alert pose
@@ -370,6 +378,13 @@ AURA 1 uses the multi-zone Region of Interest (ROI) capabilities of the ST VL53L
     - Infill: 30% gyroid
     - Note: Spanning structural cable bridge (74.2mm span across 67mm rear M3 PCB standoff pitch) arched at Z=22mm to maintain 6.4mm RF keepout clearance above the ESP32-S3 antenna and 6.5mm vertical clearance below the 608ZZ bearing neck turntable. Integrates 3 serrated harness channels (servo bundle, 10-wire shielded SPI/I2C head trunk, I2S/touch leads) secured under a dual M2 screw-down clamp bar, plus a rear cantilever cradle for a 6x6mm tactile profile reset pushbutton and dual polycarbonate optical status lightpipes.
 
+13. Neck-Locking Transit Travel Cradle (`aura_travel_cradle_printready.stl`):
+    - Material: Charcoal Matte PETG (paired with Shore 95A Safety-Amber TPU bumper inserts)
+    - Layer height: 0.20mm
+    - Perimeters: 4 walls
+    - Infill: 25% gyroid
+    - Note: Protective socket cup (R=57.8mm inner pocket, 135mm overall collar) with twin symmetrical gooseneck towers locking the skull/neck gimbal against luggage transit shear loads. Integrates underside triple convection vent channels, front speaker acoustic window, rear USB-C/GPIO-13 burn-in cutout, and dual strap slots for travel pack securing.
+
 ## Bill of Materials and Real-World Manufacturing Budget
 
 AURA 1 is designed to be affordable to build for high-school students, makers, and hobbyists. Below is the itemized cost breakdown comparing in-house 3D printing against ordering parts from commercial 3D printing service bureaus in India.
@@ -562,6 +577,20 @@ Mechanical servo spline tolerances make every MG90S horn sit a few degrees off-c
    - Bolts onto the two rear M3 carrier board standoffs (`X = +/-33.5mm, Y = +23.5mm`), bridging high above the ESP32-S3 inverted-F Wi-Fi/ESP-NOW antenna keepout zone.
    - Separates high-current MG90S servo PWM wires from the 10-conductor shielded display/ToF harness and I2S audio/touch leads inside serrated saddle grooves before passing upward into the central `608ZZ` neck bore.
    - Extends a rear service cradle positioning the calibration button and two 2.0mm polycarbonate status lightpipes flush above the rear USB-C cutout.
+
+## Continuous Thermal Burn-In Diagnostics and Transit Cradle
+
+To guarantee hardware survivability both during continuous 4-hour Maker Faire booth demonstrations and inside luggage in transit to Shenzhen, AURA 1 pairs a real-time diagnostic watchdog (`diagnostics.h`) with a protective gimbal-locking transit dock (`cad/aura_travel_cradle_printready.stl`):
+
+1. Real-Time Thermal and RTOS Health Telemetry (`diagnostics.h`):
+   - Internal Die Temperature & Servo Duty Modeling: Polls the ESP32-S3 temperature sensor every 500ms and integrates actuator slew work continuously. Above 72.0 deg C die temperature or 85% servo thermal load, `AuraDiagnostics` engages soft kinematic slew derating (`0.65x`) until cooling hysteresis crosses below 64.0 deg C.
+   - FreeRTOS Timing & Stack Watermarks: Profiles microsecond loop jitter (`core0LoopMaxUs`, `core1LoopMaxUs`), minimum heap free watermark, and task stack headroom (`uxTaskGetStackHighWaterMark`).
+   - Autonomous I2C Bus Recovery: Periodically pings the VL53L1X (`0x29`) and QMI8658C (`0x6B`) sensors; automatically resets Wire clock state if an ESD spike wedges SDA low.
+   - Exposed live via SoftAP JSON endpoint `GET /api/diagnostics` alongside a 32-entry circular thermal ring buffer.
+
+2. Snap-Fit Transit Cradle and Tethered Burn-In Dock (`cad/aura_travel_cradle_printready.stl`):
+   - Dual rigid PETG gooseneck towers lined with deformable TPU bumper inserts cradle the lower skull cheeks, preventing impact shocks from back-driving the 3-DOF spherical pushrods and MG90S gear teeth in transit.
+   - Triple under-floor convection slots and full front/rear acoustic and USB-C cutouts allow AURA 1 to run extended tethered thermal endurance runs inside the cradle without thermal throttling.
 
 ## Production Carrier Board PCB and Manufacturing Hardware
 

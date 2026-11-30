@@ -33,6 +33,7 @@
 #include "sleep_manager.h"
 #include "power_mgr.h"
 #include "nvs_calibration.h"
+#include "diagnostics.h"
 #include "web_dashboard.h"
 
 // Hardware subsystem modules
@@ -48,6 +49,7 @@ AuraEspNowMesh      peerMesh;
 AuraSleepManager    sleepManager;
 AuraPowerManager    powerManager;
 AuraNvsCalibration  nvsCalibration;
+AuraDiagnostics     diagnosticsEngine;
 AuraWebDashboard    webDashboard;
 
 // FreeRTOS Task Handles & Synchronization
@@ -69,6 +71,7 @@ void TaskCore0_PerceptionAndComms(void *pvParameters) {
     esp_task_wdt_add(NULL);
 
     for (;;) {
+        uint32_t loopStartUs = micros();
         uint32_t now = millis();
 
         // 1. Poll primary hardware sensors (ToF distance, gestures, audio FFT, touch)
@@ -113,6 +116,16 @@ void TaskCore0_PerceptionAndComms(void *pvParameters) {
             );
         }
 
+        // 6. Update thermal burn-in diagnostics, I2C bus recovery & FreeRTOS watermarks
+        diagnosticsEngine.updateCore0(
+            now,
+            (uint32_t)(micros() - loopStartUs),
+            kinematics.getPan(),
+            kinematics.getPitch(),
+            TaskCore0_Handle,
+            TaskCore1_Handle
+        );
+
         // Feed the watchdog
         esp_task_wdt_reset();
 
@@ -132,6 +145,7 @@ void TaskCore1_RenderAndActuation(void *pvParameters) {
     SensorReadings currentSensors;
 
     for (;;) {
+        uint32_t loopStartUs = micros();
         uint32_t now = millis();
 
         // 1. Thread-safe snapshot fetch from Core 0
@@ -165,8 +179,8 @@ void TaskCore1_RenderAndActuation(void *pvParameters) {
         eyeEngine.syncWithVoice(voiceEngine.getAudioLevel(), voiceEngine.getPitchRatio());
         haloLEDs.syncWithVoice(voiceEngine.getAudioLevel());
 
-        // 7. Execute 3-DOF spherical kinematics and ease-in/out smoothing
-        kinematics.update(0.12f);
+        // 7. Execute 3-DOF spherical kinematics scaled by thermal derating safeguard
+        kinematics.update(0.12f * diagnosticsEngine.getKinematicSlewScale());
 
         // 8. Stream dual 240x240 circular IPS frames via SPI DMA
         eyeEngine.update(now);
@@ -174,6 +188,7 @@ void TaskCore1_RenderAndActuation(void *pvParameters) {
         // 9. Update WS2812B 12-LED neck halo animations
         haloLEDs.update(now);
 
+        diagnosticsEngine.recordCore1Exec((uint32_t)(micros() - loopStartUs));
         esp_task_wdt_reset();
 
         vTaskDelayUntil(&lastWakeTime, interval);
@@ -220,9 +235,11 @@ void setup() {
     explorationEngine.init(startupTime);
     Serial.println("[AURA] Behavior, exploration and emotion engine online");
 
-    // 6. Load NVS Flash Calibration Profiles, SoftAP Dashboard, ESP-NOW Mesh, and Sleep Manager
+    // 6. Load NVS Flash Calibration Profiles, Diagnostics, SoftAP Dashboard, ESP-NOW Mesh, and Sleep Manager
     nvsCalibration.init();
+    diagnosticsEngine.init();
     webDashboard.bindCalibration(&nvsCalibration);
+    webDashboard.bindDiagnostics(&diagnosticsEngine);
     kinematics.setTrimOffsets(
         nvsCalibration.getPanTrim(),
         nvsCalibration.getPitchTrim(),
@@ -231,7 +248,7 @@ void setup() {
     webDashboard.init();
     peerMesh.init(1);
     sleepManager.init();
-    Serial.println("[AURA] NVS Calibration, SoftAP Dashboard, ESP-NOW Mesh & Sleep Manager active");
+    Serial.println("[AURA] NVS Calibration, Diagnostics, SoftAP Dashboard, ESP-NOW Mesh & Sleep Manager active");
 
     // Initialize FreeRTOS Task Watchdog Timer (TWDT)
     esp_task_wdt_init(3, true); // 3-second watchdog panic reset

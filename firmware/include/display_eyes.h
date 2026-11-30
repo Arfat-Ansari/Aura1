@@ -215,11 +215,25 @@ public:
         }
     }
 
+    // Set explicit eyelid squint factor (0.0 = wide open, 1.0 = closed)
+    void setSquint(float squintAmount) {
+        float clamped = constrain(squintAmount, 0.0f, 1.0f);
+        targetState.eyelidOpen = 1.0f - clamped;
+    }
+
+    // Override pupil dilation scale dynamically (0.50 to 1.45)
+    void setDilation(float dilationScale) {
+        targetState.pupilDilation = constrain(dilationScale, 0.50f, 1.45f);
+    }
+
     void sleepDisplays() {
-        // Send SLPIN (0x10) and DISPOFF (0x28) to GC9A01 LCD controllers
-        pinMode(13, OUTPUT); digitalWrite(13, LOW);
-        pinMode(14, OUTPUT); digitalWrite(14, LOW);
-        pinMode(9, OUTPUT);  digitalWrite(9, LOW);
+        // Clamp GC9A01 SPI control lines low on both buses without disturbing GPIO 13 button
+        pinMode(PIN_LCD_L_CS, OUTPUT);  digitalWrite(PIN_LCD_L_CS, LOW);
+        pinMode(PIN_LCD_L_DC, OUTPUT);  digitalWrite(PIN_LCD_L_DC, LOW);
+        pinMode(PIN_LCD_L_RST, OUTPUT); digitalWrite(PIN_LCD_L_RST, LOW);
+        pinMode(PIN_LCD_R_CS, OUTPUT);  digitalWrite(PIN_LCD_R_CS, LOW);
+        pinMode(PIN_LCD_R_DC, OUTPUT);  digitalWrite(PIN_LCD_R_DC, LOW);
+        pinMode(PIN_LCD_R_RST, OUTPUT); digitalWrite(PIN_LCD_R_RST, LOW);
     }
 
     const EyeState& getState() const { return currentState; }

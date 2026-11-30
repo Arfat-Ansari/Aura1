@@ -128,13 +128,14 @@ public:
         uint32_t idleDuration = now - lastInteractionMs;
 
         // 1. Check for active user engagement
-        bool userInteracting = s.headPetted || s.gestureSwiped || s.isPeekabooActive;
+        bool userInteracting = s.headPetted || (s.activeGesture != GESTURE_NONE) ||
+                               s.peekabooCovered || s.peekabooRevealed;
         if (s.distanceMm > 0 && s.distanceMm < 450) {
             userInteracting = true;
         }
 
         // 2. Check for startle triggers (loud sound spike or rapid hand approach)
-        bool suddenSound = (s.soundLevel > tuning.startleSoundThresh);
+        bool suddenSound = (s.clapDetected || (s.soundLevelDb > 75.0f));
         int16_t distDelta = (int16_t)lastDistanceMm - (int16_t)s.distanceMm;
         bool suddenApproach = (s.distanceMm > 50 && distDelta > (int16_t)tuning.startleProxThreshMm);
 
@@ -161,7 +162,7 @@ public:
                 if (startleTime < 350) {
                     // Stage 1: Snap head up and eyes wide open
                     targetPitchOffset = 12.0f;
-                    targetPanOffset   = (s.soundAngle != 0.0f) ? s.soundAngle * 0.5f : 0.0f;
+                    targetPanOffset   = (s.soundAzimuthDeg != 0.0f) ? s.soundAzimuthDeg * 0.5f : 0.0f;
                     targetRollOffset  = 0.0f;
                     eyeSquintAmount   = 0.0f;
                     eyeDilationScale  = 1.35f; // Pupils dilate in shock
