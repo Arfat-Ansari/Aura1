@@ -40,14 +40,17 @@ Aura1/
     circuit_architecture.md               # Complete electrical power and PCB design specification
     pcb/
       aura_carrier_board.kicad_pcb        # Production KiCad 2-layer carrier board layout (0 DRC)
-      aura_carrier_board.epro             # EasyEDA Pro project file
+      aura_carrier_board.kicad_sch        # Complete KiCad 7/8 electrical schematic (125 symbols, 224 wires)
+      aura_carrier_board.kicad_pro        # KiCad/EasyEDA Pro import project linking schematic and PCB
+      aura_carrier_board.epro             # EasyEDA Pro project metadata descriptor
       aura_pcb_populated_3d.blend         # Populated 3D carrier motherboard Blender CAD model
       jlcpcb_bom.csv                      # SMT manufacturing BOM with LCSC part numbers
       jlcpcb_cpl.csv                      # SMT Pick-and-Place component centroid coordinates
       aura_pcb_layout_2d.png              # 2D PCB layout blueprint
       drc_report_final.txt                # Zero DRC verification report
     schematics/
-      aura_schematic_full.png             # Complete system circuit schematic diagram
+      aura_carrier_board.kicad_sch        # Importable schematic source file (KiCad / EasyEDA Pro)
+      aura_schematic_full.png             # System electrical reference sheet
   firmware/
     platformio.ini                        # PlatformIO configuration for ESP32-S3
     include/
@@ -75,7 +78,7 @@ Aura1/
     aura_day23_1_color_petting_affection_pose.png # AURA-1 in warm golden-amber capacitive petting affection pose
     aura_day23_2_color_rev2_pcb_populated_macro.png # Close-up of populated Rev 2.0 carrier motherboard inside lower tub
     aura_day23_3_color_affection_curious_lean.png # Post-petting fond lean expression driven by affectionCharge decay
-    aura_day23_4_design_rev2_schematic_sheet.png # Rev 2.0 full system schematic (ESP32-S3, Power-Path, Audio, Dual SPI)
+    aura_day23_4_design_rev2_pcb_wireframe.png # 3D CAD wireframe blueprint of populated Rev 2.0 carrier motherboard
     aura_day23_5_design_rev2_pcb_routing_2d.png # Rev 2.0 98mm 2-layer circular carrier PCB blueprint with 39 BOM parts
     aura_day23_6_design_exploded_rev2_board_iso.png # Exploded CAD isometric stack highlighting Rev 2.0 carrier hardware
     aura_day22_1_color_travel_cradle_showcase.png # AURA-1 locked inside protective transit travel cradle and gimbal yoke
@@ -604,6 +607,7 @@ To guarantee hardware survivability both during continuous 4-hour Maker Faire bo
 The complete electrical design and verified manufacturing files for the AURA 1 Rev 2.0 circular carrier motherboard are provided in the `hardware/` directory and strictly locked to `firmware/include/pin_map.h`:
 
 1. Motherboard Specifications (`hardware/pcb/`):
+   - Full KiCad / EasyEDA-Pro importable project trio: `aura_carrier_board.kicad_sch`, `aura_carrier_board.kicad_pro`, and `aura_carrier_board.kicad_pcb` (`File -> Import -> KiCad` in EasyEDA Pro).
    - Circular 98.0mm diameter form factor seated directly inside the lower base chassis tub.
    - 4x M3 mounting hole pattern on a 64.0mm x 48.0mm grid matching standard PCB standoffs.
    - Fully routed 2-layer Rev 2.0 design passing Design Rule Check with 0 errors (`hardware/pcb/drc_report_final.txt`).

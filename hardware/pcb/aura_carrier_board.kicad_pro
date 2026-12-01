@@ -1,0 +1,33 @@
+{
+  "board": {
+    "design_settings": {
+      "defaults": {
+        "board_outline_line_width": 0.15
+      }
+    }
+  },
+  "meta": {
+    "filename": "aura_carrier_board.kicad_pro",
+    "version": 1
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.2032,
+        "track_width": 0.254
+      }
+    ]
+  },
+  "schematic": {
+    "drawing": {
+      "default_line_thickness": 6.0
+    }
+  },
+  "sheets": [
+    [
+      "9b2e8c10-4a1d-4d55-9e8a-20261201a001",
+      "Root"
+    ]
+  ]
+}
