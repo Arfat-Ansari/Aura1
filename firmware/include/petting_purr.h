@@ -15,9 +15,10 @@
 
 #include <Arduino.h>
 #include <math.h>
+#include "pin_map.h"
 
 // Touch pad pin on top crown of skull dome (ESP32-S3 Touch Pad GPIO 1)
-#define PIN_HEAD_TOUCH 1
+#define PIN_HEAD_TOUCH AURA_PIN_HEAD_TOUCH
 
 // Purr frequency: 25 Hz = 40ms period (20ms forward, 20ms reverse)
 #define PURR_HALF_PERIOD_MS  20
@@ -38,7 +39,8 @@ struct PettingState {
     float touchFiltered;
     float touchBaseline;
     float purrAngleOffset;
-    float purrIntensity; // 0.0 to 1.0 ramping factor
+    float purrIntensity;   // 0.0 to 1.0 ramping factor
+    float affectionCharge; // Persistent bonding metric (0.0 to 1.0, decays slowly)
     PetStrokeType strokeType;
 };
 
@@ -61,6 +63,7 @@ public:
         state.touchBaseline   = 40000.0f;
         state.purrAngleOffset = 0.0f;
         state.purrIntensity   = 0.0f;
+        state.affectionCharge = 0.0f;
         state.strokeType      = STROKE_NONE;
     }
 
@@ -111,21 +114,25 @@ public:
                 state.strokeType = STROKE_GENTLE_PET;
             }
 
-            // Smoothly ramp up purr intensity over 1.5 seconds of continuous petting
+            // Smoothly ramp up purr intensity and long-term affection charge
             float targetIntensity = (state.petDurationMs > 1500) ? 1.0f : ((float)state.petDurationMs / 1500.0f);
             state.purrIntensity += (targetIntensity - state.purrIntensity) * 0.12f;
+            float chargeStep = (state.strokeType == STROKE_ENERGETIC_PAT) ? 0.012f : 0.008f;
+            state.affectionCharge = constrain(state.affectionCharge + chargeStep, 0.0f, 1.0f);
 
-            // 25 Hz micro-dither servo flutter for realistic organic purring
+            // 25 Hz micro-dither servo flutter scaled slightly higher on playful pats
             if (now - lastPurrToggleMs >= PURR_HALF_PERIOD_MS) {
                 lastPurrToggleMs = now;
                 purrDirection = !purrDirection;
-                float currentAmp = PURR_MIN_AMPLITUDE + state.purrIntensity * (PURR_MAX_AMPLITUDE - PURR_MIN_AMPLITUDE);
+                float strokeBoost = (state.strokeType == STROKE_ENERGETIC_PAT) ? 1.18f : 1.0f;
+                float currentAmp = (PURR_MIN_AMPLITUDE + state.purrIntensity * (PURR_MAX_AMPLITUDE - PURR_MIN_AMPLITUDE)) * strokeBoost;
                 state.purrAngleOffset = purrDirection ? currentAmp : -currentAmp;
             }
         } else {
             state.petDurationMs   = 0;
             state.purrAngleOffset = 0.0f;
             state.purrIntensity   = 0.0f;
+            state.affectionCharge = constrain(state.affectionCharge - 0.0008f, 0.0f, 1.0f);
             state.strokeType      = STROKE_NONE;
 
             // Slow ambient baseline adaptation when hand is removed
@@ -136,6 +143,7 @@ public:
     bool isPetted() const { return state.isBeingPetted; }
     float getPurrOffset() const { return state.purrAngleOffset; }
     float getPurrIntensity() const { return state.purrIntensity; }
+    float getAffectionCharge() const { return state.affectionCharge; }
     uint32_t getPetDuration() const { return state.petDurationMs; }
     float getTouchLevel() const { return state.touchFiltered; }
     PetStrokeType getStrokeType() const { return state.strokeType; }

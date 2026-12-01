@@ -15,9 +15,10 @@
 #define AURA_POWER_MGR_H
 
 #include <Arduino.h>
+#include "pin_map.h"
 
-#define PIN_BATT_ADC        3   // ADC1_CH2 on ESP32-S3
-#define PIN_CHG_STAT        8   // TP4056 active-low charging pin
+#define PIN_BATT_ADC        AURA_PIN_BATT_ADC  // ADC1_CH2 on ESP32-S3
+#define PIN_CHG_STAT        AURA_PIN_CHG_STAT  // TP4056 active-low charging pin
 #define BATT_DIVIDER_RATIO  2.0f // 100k / 100k divider
 #define ADC_REF_VOLTAGE     3.3f
 #define ADC_MAX_COUNT       4095.0f

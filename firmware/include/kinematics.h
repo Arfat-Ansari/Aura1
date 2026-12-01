@@ -16,11 +16,12 @@
 #include <Arduino.h>
 #include <ESP32Servo.h>
 #include <math.h>
+#include "pin_map.h"
 
-// servo pins on ESP32-S3
-#define PIN_SERVO_PAN       4   // base pan
-#define PIN_SERVO_TILT_L    5   // left tilt link
-#define PIN_SERVO_TILT_R    6   // right tilt link
+// servo pins on ESP32-S3 (Rev 2.0 Carrier Board)
+#define PIN_SERVO_PAN       AURA_PIN_SERVO_PAN
+#define PIN_SERVO_TILT_L    AURA_PIN_SERVO_TILT_L
+#define PIN_SERVO_TILT_R    AURA_PIN_SERVO_TILT_R
 
 // geometry constants (in mm)
 static const float BASE_RADIUS       = 48.0f;  // servo horn pivot circle

@@ -68,9 +68,16 @@ Aura1/
       sleep_manager.h                   # Deep-sleep power optimization and sub-12mA wake stubs
       nvs_calibration.h                 # Wear-leveled NVS flash calibration trims and dual profiles
       diagnostics.h                     # Continuous 4-hour thermal burn-in monitor and FreeRTOS profiling
+      pin_map.h                         # Authoritative Rev 2.0 PCB-to-firmware GPIO pin matrix
     src/
       main.cpp                          # Dual-core FreeRTOS main loop and task scheduler
   images/
+    aura_day23_1_color_petting_affection_pose.png # AURA-1 in warm golden-amber capacitive petting affection pose
+    aura_day23_2_color_rev2_pcb_populated_macro.png # Close-up of populated Rev 2.0 carrier motherboard inside lower tub
+    aura_day23_3_color_affection_curious_lean.png # Post-petting fond lean expression driven by affectionCharge decay
+    aura_day23_4_design_rev2_schematic_sheet.png # Rev 2.0 full system schematic (ESP32-S3, Power-Path, Audio, Dual SPI)
+    aura_day23_5_design_rev2_pcb_routing_2d.png # Rev 2.0 98mm 2-layer circular carrier PCB blueprint with 39 BOM parts
+    aura_day23_6_design_exploded_rev2_board_iso.png # Exploded CAD isometric stack highlighting Rev 2.0 carrier hardware
     aura_day22_1_color_travel_cradle_showcase.png # AURA-1 locked inside protective transit travel cradle and gimbal yoke
     aura_day22_2_color_gimbal_lock_closeup.png # Macro closeup of gooseneck side bumper pads and rear USB-C burn-in window
     aura_day22_3_color_thermal_burnin_active.png # Warm amber thermal-monitoring aura pulse during continuous bench burn-in
@@ -592,20 +599,20 @@ To guarantee hardware survivability both during continuous 4-hour Maker Faire bo
    - Dual rigid PETG gooseneck towers lined with deformable TPU bumper inserts cradle the lower skull cheeks, preventing impact shocks from back-driving the 3-DOF spherical pushrods and MG90S gear teeth in transit.
    - Triple under-floor convection slots and full front/rear acoustic and USB-C cutouts allow AURA 1 to run extended tethered thermal endurance runs inside the cradle without thermal throttling.
 
-## Production Carrier Board PCB and Manufacturing Hardware
+## Production Carrier Board PCB and Manufacturing Hardware (Rev 2.0)
 
-The complete electrical design and verified manufacturing files for the AURA 1 circular carrier motherboard are provided in the `hardware/` directory:
+The complete electrical design and verified manufacturing files for the AURA 1 Rev 2.0 circular carrier motherboard are provided in the `hardware/` directory and strictly locked to `firmware/include/pin_map.h`:
 
 1. Motherboard Specifications (`hardware/pcb/`):
    - Circular 98.0mm diameter form factor seated directly inside the lower base chassis tub.
    - 4x M3 mounting hole pattern on a 64.0mm x 48.0mm grid matching standard PCB standoffs.
-   - Fully routed 2-layer design passing Design Rule Check with 0 errors (`hardware/pcb/drc_report_final.txt`).
-   - Factory SMT assembly files ready for JLCPCB production: Bill of Materials with verified LCSC component part numbers (`hardware/pcb/jlcpcb_bom.csv`) and Pick-and-Place component centroid coordinates (`hardware/pcb/jlcpcb_cpl.csv`).
+   - Fully routed 2-layer Rev 2.0 design passing Design Rule Check with 0 errors (`hardware/pcb/drc_report_final.txt`).
+   - Expanded 39-line-item JLCPCB factory SMT assembly files (`hardware/pcb/jlcpcb_bom.csv` & `jlcpcb_cpl.csv`): integrates `ESP32-S3-WROOM-1-N16R8`, `SY8089AAAC`, `TP4056` 1A Li-Ion charger, `AO3401A` P-MOSFET auto power-path selector, `MAX98357AETE+T` Class-D speaker amp, `USBLC6-2SC6` ESD TVS array, `SS34` Schottky, `2.0A` PTC fuse, GPIO 13 tactile calibration switch (`SW3`), dual lightpipe LEDs (`LED1/LED2`), and 10k GPIO 45 flash strapping protection.
 
-2. Electrical Power and Signal Integrity (`hardware/circuit_architecture.md`):
-   - Dedicated Silergy SY8089 2.0A synchronous step-down buck converter stepping battery voltage (3.2V - 4.2V) to a stable 3.3V logic rail with under 15mV peak-to-peak ripple.
-   - 470uF low-ESR bulk electrolytic reservoir capacitor isolating the ESP32-S3 and displays from high-stall servo inductive current spikes.
-   - TVS diode electrostatic clamping and Schottky reverse polarity protection on the USB-C input rail.
+2. Electrical Power, Signal Integrity, and Affection Tuning (`hardware/circuit_architecture.md`):
+   - `AO3401A` P-MOSFET seamlessly switches between USB-C 5V VBUS (for continuous Maker Faire booth power while charging) and the 18650 cell (`<1us` switchover) without brownout resets.
+   - Reconciled 100% conflict-free GPIO matrix via `pin_map.h` across both 80MHz SPI eye controllers (`SPI2`/`SPI3`), I2S MEMS mic array (`I2S0`), I2S Class-D speaker synth (`I2S1`), and 400kHz I2C sensors.
+   - Companion Bonding & Affection Matrix (`petting_purr.h`, `emotion_engine.h`): Accumulates `affectionCharge` (`0.0 - 1.0`) during capacitive stroking, driving gentle `5.5 deg` fond head leans, extended happy afterglow transitions, and stroke-velocity 25Hz purr amplitude boost.
 
 ## Building and Flashing Firmware
 

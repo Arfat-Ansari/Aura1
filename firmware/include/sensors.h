@@ -14,14 +14,15 @@
 
 #include <Arduino.h>
 #include <Wire.h>
+#include "pin_map.h"
 #include "audio_dsp.h"
 #include "petting_purr.h"
 #include "gesture_engine.h"
 #include "power_mgr.h"
 
-// I2C pins on ESP32-S3
-#define PIN_I2C_SDA         41
-#define PIN_I2C_SCL         42
+// I2C pins on ESP32-S3 (Rev 2.0 Carrier Board)
+#define PIN_I2C_SDA         AURA_PIN_I2C_SDA
+#define PIN_I2C_SCL         AURA_PIN_I2C_SCL
 
 // I2C sensor addresses
 #define ADDR_VL53L1X        0x29
@@ -35,6 +36,7 @@ struct SensorReadings {
     bool headPetted;        // hand is touching the head
     float purrVibration;    // 25Hz servo angle flutter for purring
     uint32_t petDuration;   // how long the user has been petting
+    float affectionCharge;  // long-term bonding accumulation (0.0 to 1.0)
     float accelX, accelY, accelZ;
     float gyroX, gyroY, gyroZ;
     bool tableBumped;       // table bumped or tapped
@@ -90,9 +92,10 @@ public:
 
         // 1. update petting engine and purr vibration
         pettingEngine.update(now);
-        readings.headPetted    = pettingEngine.isPetted();
-        readings.purrVibration = pettingEngine.getPurrOffset();
-        readings.petDuration   = pettingEngine.getPetDuration();
+        readings.headPetted      = pettingEngine.isPetted();
+        readings.purrVibration   = pettingEngine.getPurrOffset();
+        readings.petDuration     = pettingEngine.getPetDuration();
+        readings.affectionCharge = pettingEngine.getAffectionCharge();
 
         // 2. read distance sensor and multi-zone gesture engine
         readings.visitorPresent = (readings.distanceMm < 3000);

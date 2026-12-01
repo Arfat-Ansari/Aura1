@@ -15,19 +15,20 @@
 
 #include <Arduino.h>
 #include <math.h>
+#include "pin_map.h"
 
-// GC9A01 pin connections on ESP32-S3 (dual SPI buses)
-#define PIN_SPI2_MOSI       11
-#define PIN_SPI2_SCLK       12
-#define PIN_LCD_L_CS        10
-#define PIN_LCD_L_DC        9
-#define PIN_LCD_L_RST       14
+// GC9A01 pin connections on ESP32-S3 (Rev 2.0 Dual SPI Buses)
+#define PIN_SPI2_MOSI       AURA_PIN_SPI2_MOSI
+#define PIN_SPI2_SCLK       AURA_PIN_SPI2_SCLK
+#define PIN_LCD_L_CS        AURA_PIN_LCD_L_CS
+#define PIN_LCD_L_DC        AURA_PIN_LCD_L_DC
+#define PIN_LCD_L_RST       AURA_PIN_LCD_RST
 
-#define PIN_SPI3_MOSI       17
-#define PIN_SPI3_SCLK       18
-#define PIN_LCD_R_CS        15
-#define PIN_LCD_R_DC        16
-#define PIN_LCD_R_RST       7
+#define PIN_SPI3_MOSI       AURA_PIN_SPI3_MOSI
+#define PIN_SPI3_SCLK       AURA_PIN_SPI3_SCLK
+#define PIN_LCD_R_CS        AURA_PIN_LCD_R_CS
+#define PIN_LCD_R_DC        AURA_PIN_LCD_R_DC
+#define PIN_LCD_R_RST       AURA_PIN_LCD_RST
 
 // dimensions for 240x240 circular screen
 static const int EYE_CENTER_X     = 120;

@@ -15,8 +15,9 @@
 
 #include <Arduino.h>
 #include <FastLED.h>
+#include "pin_map.h"
 
-#define PIN_HALO_DATA       2
+#define PIN_HALO_DATA       AURA_PIN_HALO_DATA
 #define NUM_HALO_LEDS       12
 #define HALO_COLOR_ORDER    GRB
 #define HALO_CHIPSET        WS2812B

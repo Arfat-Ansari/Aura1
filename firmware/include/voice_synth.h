@@ -18,11 +18,12 @@
 
 #include <Arduino.h>
 #include <math.h>
+#include "pin_map.h"
 
-// MAX98357A I2S Class D Amplifier pins on ESP32-S3
-#define PIN_SPK_BCLK        48  // bit clock
-#define PIN_SPK_LRC         47  // left right clock (word select)
-#define PIN_SPK_DIN         21  // serial audio data out
+// MAX98357A I2S Class D Amplifier pins on ESP32-S3 (Rev 2.0 Carrier Board)
+#define PIN_SPK_BCLK        AURA_PIN_SPK_BCLK // bit clock
+#define PIN_SPK_LRC         AURA_PIN_SPK_LRC  // left right clock (word select)
+#define PIN_SPK_DIN         AURA_PIN_SPK_DIN  // serial audio data out
 
 #define VOICE_SAMPLE_RATE   22050
 #define VOICE_PI            3.14159265358979323846f

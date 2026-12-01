@@ -17,11 +17,12 @@
 
 #include <Arduino.h>
 #include <math.h>
+#include "pin_map.h"
 
-// I2S digital microphone pins on ESP32-S3
-#define PIN_MIC_WS          38  // word select (L/R clock)
-#define PIN_MIC_SD          39  // serial data in
-#define PIN_MIC_SCK         40  // bit clock
+// I2S digital microphone pins on ESP32-S3 (Rev 2.0 Carrier Board)
+#define PIN_MIC_WS          AURA_PIN_MIC_WS  // word select (L/R clock)
+#define PIN_MIC_SD          AURA_PIN_MIC_DIN // serial data in
+#define PIN_MIC_SCK         AURA_PIN_MIC_SCK // bit clock
 
 #define AUDIO_BUFFER_SIZE   128
 #define SOUND_DEADBAND_ILD  0.14f   // ignore tiny differences to prevent head jitter

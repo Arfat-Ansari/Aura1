@@ -1,8 +1,9 @@
 # AURA-1: Circuit & Electrical Architecture Blueprint
 **Project:** AURA-1 (Autonomous Cybernetic Desk Companion & Kinetic Animatronic)  
 **Target Venue:** Maker Faire Shenzhen 2026 | Hack Club Fallen Flagship Showcase  
-**Document Classification:** Authoritative Electrical Engineering Specification (Rev 1.0)  
+**Document Classification:** Authoritative Electrical Engineering Specification (Rev 2.0)
 **Primary Compute:** Espressif ESP32-S3-WROOM-1-N16R8 (Xtensa 32-bit Dual-Core LX7 @ 240 MHz, 16MB Flash, 8MB PSRAM)
+**Author:** Arfat Ansari | Revised Dec 2026 (Power-Path, I2S Amp, and Unified `pin_map.h` Integration)
 
 ---
 
@@ -149,37 +150,37 @@ The **ESP32-S3-WROOM-1-N16R8** is packaged in a 41-pad surface mount castellated
 | **4** | IO4 | GPIO 4 | `SERVO_PAN_PWM` | I/O | Output | 100 Ohm series resistor | TowerPro MG90S Pan Servo (LEDC Ch0, 50 Hz PWM) |
 | **5** | IO5 | GPIO 5 | `SERVO_TILT_L_PWM`| I/O | Output | 100 Ohm series resistor | TowerPro MG90S Tilt-Left Servo (LEDC Ch1, 50 Hz PWM) |
 | **6** | IO6 | GPIO 6 | `SERVO_TILT_R_PWM`| I/O | Output | 100 Ohm series resistor | TowerPro MG90S Tilt-Right Servo (LEDC Ch2, 50 Hz PWM) |
-| **7** | IO7 | GPIO 7 | `I2S_DIN` | I/O | Input | High-Z | INMP441 Digital MEMS Microphone Serial Data Out |
-| **8** | IO15 | GPIO 15 | `I2S_BCLK` | I/O | Output | 33 Ohm series damping | INMP441 Continuous Serial Bit Clock (512 kHz) |
-| **9** | IO16 | GPIO 16 | `I2S_LRCLK` | I/O | Output | 33 Ohm series damping | INMP441 Word Select Frame Clock (16 kHz) |
-| **10**| IO17 | GPIO 17 | `IMU_INT1` | I/O | Input | Pulled LOW internally | QMI8658C Motion / Tap Interrupt 1 |
-| **11**| IO18 | GPIO 18 | `TOF_GPIO1_INT` | I/O | Input | 10k Ohm pull-up to 3.3V | VL53L1X Ranging Data Ready Hardware Interrupt |
-| **12**| IO8 | GPIO 8 | `USER_BTN_ACTION` | I/O | Input | 10k Ohm pull-up + 100nF | User Interaction Tactile Pushbutton (Active-LOW) |
+| **7** | IO7 | GPIO 7 | `I2S_MIC_DIN` | I/O | Input | High-Z | INMP441 Digital MEMS Microphone Serial Data Out |
+| **8** | IO15 | GPIO 15 | `TFT_CS_RIGHT` | I/O | Output | 10k Ohm pull-up to 3.3V | GC9A01 Right Eye Chip Select (Active-LOW, SPI3 CS) |
+| **9** | IO16 | GPIO 16 | `TFT_DC_RIGHT` | I/O | Output | High-Speed Push-Pull | GC9A01 Right Eye Data/Command Select (SPI3) |
+| **10**| IO17 | GPIO 17 | `SPI3_MOSI_RIGHT`| I/O | Output | 33 Ohm series damping | SPI3_HOST (HSPI) Master Data Out (80 MHz) |
+| **11**| IO18 | GPIO 18 | `SPI3_SCLK_RIGHT`| I/O | Output | 33 Ohm series damping | SPI3_HOST (HSPI) Serial Clock Out (80 MHz) |
+| **12**| IO8 | GPIO 8 | `CHG_STAT` | I/O | Input | 10k Ohm pull-up to 3.3V | TP4056 Active-LOW Charging Status Output |
 | **13**| IO19 | GPIO 19 | `USB_D_NEG` | I/O | In/Out | Controlled 90 Ohm diff | USB Type-C Data Minus (Native USB-OTG CDC/JTAG) |
 | **14**| IO20 | GPIO 20 | `USB_D_POS` | I/O | In/Out | Controlled 90 Ohm diff | USB Type-C Data Plus (Native USB-OTG CDC/JTAG) |
-| **15**| IO3 | GPIO 3 | `VBUS_SENSE_ADC` | I/O | Input | 100k Ohm / 100k Ohm divider| VBUS Voltage Telemetry (ADC1 Channel 2, 0-6.6V max) |
+| **15**| IO3 | GPIO 3 | `BATT_ADC` | I/O | Input | 100k Ohm / 100k Ohm divider| 18650 Li-Ion Voltage Telemetry (ADC1 Channel 2) |
 | **16**| IO46 | GPIO 46 | `STRAP_LOG` | I/O | Input | Pulled LOW internally | Boot Strapping Pin (Do not pull HIGH) |
 | **17**| IO9 | GPIO 9 | `TFT_DC_LEFT` | I/O | Output | High-Speed Push-Pull | GC9A01 Left Eye Data/Command Select (SPI2) |
-| **18**| IO10 | GPIO 10 | `TFT_RST` | I/O | Output | 10k Ohm pull-up to 3.3V | Dual GC9A01 LCD Active-LOW Hardware Reset |
-| **19**| IO11 | GPIO 11 | `TFT_MOSI_LEFT` | I/O | Output | 33 Ohm series damping | SPI2_HOST (FSPI) Master Data Out (80 MHz, Dedicated IOMUX) |
-| **20**| IO12 | GPIO 12 | `TFT_SCLK_LEFT` | I/O | Output | 33 Ohm series damping | SPI2_HOST (FSPI) Serial Clock Out (80 MHz, Dedicated IOMUX) |
-| **21**| IO13 | GPIO 13 | `TFT_CS_LEFT` | I/O | Output | 10k Ohm pull-up to 3.3V | GC9A01 Left Eye Chip Select (Active-LOW, SPI2 CS0) |
-| **22**| IO14 | GPIO 14 | `TFT_CS_RIGHT` | I/O | Output | 10k Ohm pull-up to 3.3V | GC9A01 Right Eye Chip Select (Active-LOW, SPI3 CS) |
-| **23**| IO21 | GPIO 21 | `TFT_BL_PWM` | I/O | Output | 10k Ohm pulldown to GND | Dual LCD Backlight N-MOSFET Gate Control (LEDC Ch3, 5 kHz) |
-| **24**| IO47 | GPIO 47 | `I2C_SDA` | I/O | In/Out | 4.7k Ohm pull-up to 3.3V | I2C Fast-Mode Data Bus (VL53L1X, QMI8658C, AS5600) |
-| **25**| IO48 | GPIO 48 | `I2C_SCL` | I/O | Output | 4.7k Ohm pull-up to 3.3V | I2C Fast-Mode Clock Bus (400 kHz) |
+| **18**| IO10 | GPIO 10 | `TFT_CS_LEFT` | I/O | Output | 10k Ohm pull-up to 3.3V | GC9A01 Left Eye Chip Select (Active-LOW, SPI2 CS0) |
+| **19**| IO11 | GPIO 11 | `SPI2_MOSI_LEFT`| I/O | Output | 33 Ohm series damping | SPI2_HOST (FSPI) Master Data Out (80 MHz, IOMUX) |
+| **20**| IO12 | GPIO 12 | `SPI2_SCLK_LEFT`| I/O | Output | 33 Ohm series damping | SPI2_HOST (FSPI) Serial Clock Out (80 MHz, IOMUX) |
+| **21**| IO13 | GPIO 13 | `CAL_PROFILE_BTN`| I/O | Input | Internal pull-up | Rear Calibration Profile Toggle / Factory Reset Switch |
+| **22**| IO14 | GPIO 14 | `TFT_RST` | I/O | Output | 10k Ohm pull-up to 3.3V | Shared Dual GC9A01 Active-LOW Hardware Reset |
+| **23**| IO21 | GPIO 21 | `SPK_I2S_DIN` | I/O | Output | Direct TX | MAX98357A Class-D Audio Amp Serial Data Out |
+| **24**| IO47 | GPIO 47 | `TOF_INT` | I/O | Input | 10k Ohm pull-up to 3.3V | ST VL53L1X Ranging & Proximity Wake Interrupt |
+| **25**| IO48 | GPIO 48 | `TFT_BL_PWM` | I/O | Output | 10k Ohm pull-down to GND | Dual LCD Backlight N-MOSFET Gate Control (Q2 2N7002) |
 | **26**| IO45 | GPIO 45 | `STRAP_VDD` | I/O | Input | **10k Ohm pull-down to GND** | **Locks VDD_SPI Flash voltage to 3.3V (Silicon Protection)** |
 | **27**| IO0 | GPIO 0 | `BOOT_BTN` | I/O | Input | **10k Ohm pull-up to 3.3V** | **Boot Mode Switch (NO 100nF CAP; Enables USB Auto-Flash)** |
 | **28**| IO35 | GPIO 35 | **RESERVED** | -- | -- | **DO NOT ROUTE / NC** | **Internal Octal PSRAM SPIIO6 (N16R8 Internal Bus)** |
 | **29**| IO36 | GPIO 36 | **RESERVED** | -- | -- | **DO NOT ROUTE / NC** | **Internal Octal PSRAM SPIIO7 (N16R8 Internal Bus)** |
 | **30**| IO37 | GPIO 37 | **RESERVED** | -- | -- | **DO NOT ROUTE / NC** | **Internal Octal PSRAM SPIDQS (N16R8 Internal Bus)** |
-| **31**| IO38 | GPIO 38 | `WS2812B_DATA` | I/O | Output | 100 Ohm series resistor | RMT Channel 0 (800 kHz NRZ timing for 8x RGB Halo) |
-| **32**| IO39 | GPIO 39 | `EXP_GPIO39` | I/O | In/Out | High-Z Test Pad | Auxiliary GPIO / Scope Diagnostic Test Point |
-| **33**| IO40 | GPIO 40 | `TFT_SCLK_RIGHT`| I/O | Output | 33 Ohm series damping | SPI3_HOST (HSPI) Serial Clock Out (80 MHz via GPIO Matrix) |
-| **34**| IO41 | GPIO 41 | `TFT_MOSI_RIGHT`| I/O | Output | 33 Ohm series damping | SPI3_HOST (HSPI) Master Data Out (80 MHz via GPIO Matrix) |
-| **35**| IO42 | GPIO 42 | `TFT_DC_RIGHT` | I/O | Output | High-Speed Push-Pull | GC9A01 Right Eye Data/Command Select (SPI3) |
-| **36**| RXD0 | GPIO 44 | `TFT_TE_RIGHT` | I/O | Input | Internal pull-down | GC9A01 Right Eye Tearing Effect Sync Input (VBI Edge ISR) |
-| **37**| TXD0 | GPIO 43 | `TFT_TE_LEFT` | I/O | Input | Internal pull-down | GC9A01 Left Eye Tearing Effect Sync Input (VBI Edge ISR) |
+| **31**| IO38 | GPIO 38 | `WS2812B_DATA` | I/O | Output | 100 Ohm series resistor | RMT Channel 0 (800 kHz NRZ timing for 12x RGB Halo) |
+| **32**| IO39 | GPIO 39 | `MIC_I2S_WS` | I/O | Output | 33 Ohm series damping | INMP441 MEMS Word Select Clock (16 kHz) |
+| **33**| IO40 | GPIO 40 | `MIC_I2S_SCK` | I/O | Output | 33 Ohm series damping | INMP441 MEMS Continuous Bit Clock (512 kHz) |
+| **34**| IO41 | GPIO 41 | `I2C_SDA` | I/O | In/Out | 4.7k Ohm pull-up to 3.3V | I2C Fast-Mode Data Bus (VL53L1X, QMI8658C, AS5600) |
+| **35**| IO42 | GPIO 42 | `I2C_SCL` | I/O | Output | 4.7k Ohm pull-up to 3.3V | I2C Fast-Mode Clock Bus (400 kHz) |
+| **36**| RXD0 | GPIO 44 | `SPK_I2S_BCLK` | I/O | Output | 33 Ohm series damping | MAX98357A Class-D Amplifier Bit Clock |
+| **37**| TXD0 | GPIO 43 | `SPK_I2S_LRC` | I/O | Output | 33 Ohm series damping | MAX98357A Class-D Amplifier Left/Right Word Clock |
 | **38**| IO2 | GPIO 2 | `TOF_XSHUT` | I/O | Output | 10k Ohm pull-up to 3.3V | VL53L1X Hardware Shutdown / Standby Control |
 | **39**| IO1 | GPIO 1 | `TOUCH_HEAD` | I/O | Input | High-Z (Capacitive) | RTC_GPIO1 / TOUCH1 Capacitive Petting Sensor Pad |
 | **40**| GND | GND | `GND` | Power | -- | Ground plane | System Common Ground |
@@ -246,22 +247,19 @@ To eliminate bus ringing and transmission line reflections on flex cables at 80 
 - **Left Eye Subsystem (`SPI2_HOST` / FSPI - Dedicated IO MUX):**
   - `TFT_SCLK_LEFT` (GPIO 12, Pad 20)   [$33\Omega$]  > SCLK (Display #1 Left Eye)
   - `TFT_MOSI_LEFT` (GPIO 11, Pad 19)   [$33\Omega$]  > MOSI (Display #1 Left Eye)
-  - `TFT_CS_LEFT`   (GPIO 13, Pad 21)   [10k Ohm pull-up to 3.3V]  > CS (Display #1 Left Eye)
+  - `TFT_CS_LEFT`   (GPIO 10, Pad 18)   [10k Ohm pull-up to 3.3V]  > CS (Display #1 Left Eye)
   - `TFT_DC_LEFT`   (GPIO 9,  Pad 17)                           > DC (Display #1 Left Eye)
-  - `TFT_TE_LEFT`   (GPIO 43, Pad 37) <  [Internal pull-down]    TE (Display #1 Tearing Sync Out)
-- **Right Eye Subsystem (`SPI3_HOST` / HSPI - GPIO Matrix TX-Only @ 80 MHz):**
-  - `TFT_SCLK_RIGHT` (GPIO 40, Pad 33)   [$33\Omega$]  > SCLK (Display #2 Right Eye)
-  - `TFT_MOSI_RIGHT` (GPIO 41, Pad 34)   [$33\Omega$]  > MOSI (Display #2 Right Eye)
-  - `TFT_CS_RIGHT`   (GPIO 14, Pad 22)   [10k Ohm pull-up to 3.3V]  > CS (Display #2 Right Eye)
-  - `TFT_DC_RIGHT`   (GPIO 42, Pad 35)                           > DC (Display #2 Right Eye)
-  - `TFT_TE_RIGHT`   (GPIO 44, Pad 36) <  [Internal pull-down]    TE (Display #2 Tearing Sync Out)
+- **Right Eye Subsystem (`SPI3_HOST` / HSPI - TX-Only @ 80 MHz):**
+  - `TFT_SCLK_RIGHT` (GPIO 18, Pad 11)   [$33\Omega$]  > SCLK (Display #2 Right Eye)
+  - `TFT_MOSI_RIGHT` (GPIO 17, Pad 10)   [$33\Omega$]  > MOSI (Display #2 Right Eye)
+  - `TFT_CS_RIGHT`   (GPIO 15, Pad 8)    [10k Ohm pull-up to 3.3V]  > CS (Display #2 Right Eye)
+  - `TFT_DC_RIGHT`   (GPIO 16, Pad 9)                            > DC (Display #2 Right Eye)
 - **Shared Hardware Control Lines:**
-  - `TFT_RST` (GPIO 10, Pad 18)   [10k Ohm pull-up to 3.3V]  > RST (Both Displays Active-LOW Reset)
-- **Mandatory DC Line Separation:** Because both display pipelines stream pixel data asynchronously via independent GDMA channels, sharing a single DC line would result in catastrophic command/data collision whenever one display transmits coordinate commands (`CASET`/`RASET`) while the other is mid-frame. Dedicated DC lines on GPIO 9 and GPIO 42 guarantee 100% electrical and logical isolation.
-- **Tearing Effect (TE) Synchronization:** The GC9A01 panels operate on independent internal RC oscillators that drift asynchronously. Dedicated TE lines route the Vertical Blanking Interval (VBI) rising edge from each panel to independent FreeRTOS interrupt service routines (GPIO 43 and GPIO 44). Waking the display DMA task at the exact start of VBI guarantees that the 80 MHz DMA write pointer stays ahead of the panel's internal liquid crystal scanline, completely eliminating horizontal tearing seams.
+  - `TFT_RST` (GPIO 14, Pad 22)   [10k Ohm pull-up to 3.3V]  > RST (Both Displays Active-LOW Reset)
+- **Mandatory DC Line Separation:** Because both display pipelines stream pixel data asynchronously via independent GDMA channels, sharing a single DC line would result in catastrophic command/data collision whenever one display transmits coordinate commands (`CASET`/`RASET`) while the other is mid-frame. Dedicated DC lines on GPIO 9 and GPIO 16 guarantee 100% electrical and logical isolation.
 - **Backlight Dimming Driver:**
   ```
-  ESP32 GPIO 21 (TFT_BL_PWM)   [1k Ohm]      Gate [2N7002 N-MOSFET]
+  ESP32 GPIO 48 (TFT_BL_PWM)   [1k Ohm]      Gate [Q2: 2N7002 N-MOSFET]
                                            Source   > GND
                                     [10k Ohm] Drain    > LCD LEDK (Both Displays Cathodes)
                                        
@@ -270,22 +268,23 @@ To eliminate bus ringing and transmission line reflections on flex cables at 80 
   ```
 
 ### 4.5 I2C Multi-Sensor Bus Architecture
-Operating at $400\text{ kHz}$ Fast Mode on GPIO 47 (SDA) and GPIO 48 (SCL):
+Operating at $400\text{ kHz}$ Fast Mode on GPIO 41 (SDA) and GPIO 42 (SCL):
 - **Pull-ups:** Dual $4.7\text{k}\Omega$ 1% precision resistors pulled up to the clean 3.3V logic rail.
 - **Bus Addresses:**
-  1. `0x29`: ST VL53L1X Time-of-Flight Laser Sensor (XSHUT on GPIO 2, INT on GPIO 18).
-  2. `0x6B`: QST QMI8658C 6-Axis Motion Sensor / IMU (INT1 on GPIO 17).
+  1. `0x29`: ST VL53L1X Time-of-Flight Laser Sensor (XSHUT on GPIO 2, INT on GPIO 47).
+  2. `0x6B`: QST QMI8658C 6-Axis Motion Sensor / IMU.
   3. `0x36`: ams AS5600 12-Bit Contactless Magnetic Rotary Encoder (Mounted coaxially with Pan Turntable).
 
-### 4.6 Digital I2S Acoustic Audio Input (INMP441)
-Digital audio eliminates analog noise from servo motors:
-- `I2S_BCLK`  (GPIO 15)   [$33\Omega$]  > SCK (INMP441 Bit Clock)
-- `I2S_LRCLK` (GPIO 16)   [$33\Omega$]  > WS (INMP441 Word Select)
-- `I2S_DIN`   (GPIO 7)  <               SD (INMP441 Serial Data Out)
-- `L/R` Pin: Tied directly to GND (selects Left audio channel transmission).
-- `VDD`: Connected to 3.3V with a local $0.1\mu\text{F}$ 0402 ceramic decoupling capacitor.
+### 4.6 Digital I2S Acoustic Input (INMP441) & Class-D Audio Amp (MAX98357A)
+Digital audio eliminates analog noise from servo motors across dual isolated I2S controllers:
+- **Microphone Capture (`I2S0` - INMP441):** `MIC_SCK` (GPIO 40) [$33\Omega$], `MIC_WS` (GPIO 39) [$33\Omega$], `MIC_DIN` (GPIO 7), `L/R` tied to GND/3V3 for stereo ILD localization, decoupling $0.1\mu\text{F}$ on 3.3V.
+- **Speaker Synth Output (`I2S1` - U4 MAX98357AETE+T):** `SPK_BCLK` (GPIO 44) [$33\Omega$], `SPK_LRC` (GPIO 43) [$33\Omega$], `SPK_DIN` (GPIO 21), driving 3.2W into `J10` 28mm 4-Ohm neodymium speaker.
 
-### 4.7 Capacitive Touch Petting Sensor
+### 4.7 TP4056 Li-Ion Power-Path Selector & Rear Control Interface (Rev 2.0)
+- **AO3401A P-MOSFET Auto Power-Path (`Q1`):** When 5V USB-C is inserted, gate rises via `VBUS_FUSED` (turning OFF battery drain FET) while `SS34` feeds `5V_SERVO` directly and `TP4056` (`U3`) charges the 18650 cell at 1.0A (`PROG` = 1.2k). Unplugging pulls gate LOW via 100k resistor to connect the 18650 seamlessly in $<1\mu\text{s}$ without brownout.
+- **Rear Calibration Switch & Dual Lightpipes (`SW3`, `LED1`, `LED2`):** `SW3` pulls `GPIO 13` LOW through rear strain bridge for instant Desk/Expo profile toggle; `LED1` (Emerald Green) & `LED2` (Ice Cyan) feed the twin 2.0mm polycarbonate optical lightpipes.
+
+### 4.8 Capacitive Touch Petting Sensor
 - `TOUCH_HEAD` (GPIO 1): Direct copper trace routed to a $25\text{mm} \times 25\text{mm}$ copper foil patch affixed to the inner roof of the skull shell.
 - Operates via ESP32-S3 internal charge-transfer touch sensing peripheral, measuring touch capacitance deltas ($\Delta C > 15\text{ pF}$) through $2.0\text{mm}$ of PETG plastic without external semiconductors.
 

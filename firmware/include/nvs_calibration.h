@@ -19,9 +19,10 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <esp_rom_crc.h>
+#include "pin_map.h"
 
 // Free ESP32-S3 GPIO mounted behind rear service port bezel
-#define PIN_CAL_PROFILE_BTN    13
+#define PIN_CAL_PROFILE_BTN    AURA_PIN_CAL_PROFILE_BTN
 
 #define AURA_CAL_MAGIC         0x41555241UL  // "AURA"
 #define AURA_CAL_VERSION       2

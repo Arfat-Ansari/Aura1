@@ -51,6 +51,7 @@ private:
     float gesturePitchOffset;
     bool  peekabooCovered;
     bool  peekabooRevealed;
+    float affectionBias;
 
 public:
     AuraEmotionEngine() :
@@ -68,7 +69,8 @@ public:
         gesturePanOffset(0.0f),
         gesturePitchOffset(0.0f),
         peekabooCovered(false),
-        peekabooRevealed(false) {}
+        peekabooRevealed(false),
+        affectionBias(0.0f) {}
 
     void init(uint32_t now) {
         stateStartTime = now;
@@ -126,6 +128,7 @@ public:
         }
 
         // 2. petting head takes priority over curiosity
+        affectionBias = sensors.affectionCharge;
         if (sensors.headPetted) {
             lastInteractionTime = now;
             if (currentMood != MOOD_HAPPY) {
@@ -199,7 +202,8 @@ public:
                 setMood(MOOD_LISTENING, now, &voice);
             }
         } else if (currentMood == MOOD_HAPPY) {
-            if (!sensors.headPetted && timeInState > 2000) {
+            uint32_t happyAfterglowMs = 2000 + (uint32_t)(affectionBias * 3500.0f);
+            if (!sensors.headPetted && timeInState > happyAfterglowMs) {
                 setMood(MOOD_CURIOUS, now, &voice);
             }
         } else if (currentMood == MOOD_LISTENING) {
@@ -278,8 +282,8 @@ public:
                 float purr = purrPhase ? 1.6f : -1.6f;
 
                 targetPan = 0.0f;
-                targetPitch = -9.0f + purr;
-                targetRoll = purr * 0.7f;
+                targetPitch = -9.0f + (affectionBias * -2.5f) + purr;
+                targetRoll = (affectionBias * 5.5f) + purr * 0.7f;
                 kinematics.setTargetPose(targetPan, targetPitch, targetRoll, 0.08f);
 
                 eyeEngine.setExpression(EXPR_HAPPY);
