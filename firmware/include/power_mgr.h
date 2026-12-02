@@ -49,6 +49,13 @@ private:
     uint16_t    sampleCount;
     float       filteredVoltage;
     uint32_t    bootTimestamp;
+    bool        prevChargingState;
+    uint32_t    switchoverCount;
+    uint32_t    switchoverWindowEndMs;
+    float       preSwitchVoltage;
+    float       minSwitchVoltage;
+    float       maxSwitchSagMv;
+    bool        powerPathHealthy;
 
     // converts filtered battery voltage to state of charge percentage
     uint8_t calculatePercentage(float v) {
@@ -77,7 +84,14 @@ public:
         rawAdcSum(0.0f),
         sampleCount(0),
         filteredVoltage(3.90f),
-        bootTimestamp(0) {
+        bootTimestamp(0),
+        prevChargingState(false),
+        switchoverCount(0),
+        switchoverWindowEndMs(0),
+        preSwitchVoltage(3.90f),
+        minSwitchVoltage(3.90f),
+        maxSwitchSagMv(0.0f),
+        powerPathHealthy(true) {
         status.voltage = 3.90f;
         status.percentage = 75;
         status.state = BATT_STATE_NORMAL;
@@ -87,7 +101,8 @@ public:
         status.timeOnBatterySec = 0;
     }
 
-    void init(uint32_t now) {
+    void init(uint32_t now = 0) {
+        if (now == 0) now = millis();
         bootTimestamp = now;
         pinMode(PIN_CHG_STAT, INPUT_PULLUP);
         analogReadResolution(12);
@@ -101,6 +116,9 @@ public:
             delay(2);
         }
         filteredVoltage = rawAdcSum / (float)sampleCount;
+        prevChargingState = (digitalRead(PIN_CHG_STAT) == LOW);
+        preSwitchVoltage = filteredVoltage;
+        minSwitchVoltage = filteredVoltage;
         update(now);
     }
 
@@ -114,10 +132,32 @@ public:
             // exponential moving average filter (alpha = 0.05) to eliminate servo noise spikes
             filteredVoltage = (filteredVoltage * 0.95f) + (instVoltage * 0.05f);
 
+            // AO3401A + SS34 power-path switchover transient monitor (USB-C <-> 18650)
+            bool chargingNow = (digitalRead(PIN_CHG_STAT) == LOW);
+            if (chargingNow != prevChargingState) {
+                prevChargingState = chargingNow;
+                switchoverCount++;
+                preSwitchVoltage = filteredVoltage;
+                minSwitchVoltage = instVoltage;
+                switchoverWindowEndMs = now + 250; // Monitor 250ms transient window
+            }
+            if (now <= switchoverWindowEndMs) {
+                if (instVoltage < minSwitchVoltage) {
+                    minSwitchVoltage = instVoltage;
+                }
+                float droopMv = (preSwitchVoltage - minSwitchVoltage) * 1000.0f;
+                if (droopMv > maxSwitchSagMv) {
+                    maxSwitchSagMv = droopMv;
+                }
+                if (minSwitchVoltage < 3.35f) {
+                    powerPathHealthy = false;
+                }
+            }
+
             // update power status struct
             status.voltage = filteredVoltage;
             status.percentage = calculatePercentage(filteredVoltage);
-            status.isCharging = (digitalRead(PIN_CHG_STAT) == LOW);
+            status.isCharging = chargingNow;
             status.timeOnBatterySec = (now - bootTimestamp) / 1000;
 
             if (status.isCharging) {
@@ -146,6 +186,9 @@ public:
     bool isCharging() const { return status.isCharging; }
     bool isLowBattery() const { return status.isLowBattery; }
     bool isCritical() const { return status.isCritical; }
+    uint32_t getSwitchoverCount() const { return switchoverCount; }
+    float getMaxSwitchoverSagMv() const { return maxSwitchSagMv; }
+    bool isPowerPathHealthy() const { return powerPathHealthy; }
 };
 
 #endif // AURA_POWER_MGR_H

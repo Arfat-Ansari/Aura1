@@ -618,6 +618,18 @@ The complete electrical design and verified manufacturing files for the AURA 1 R
    - Reconciled 100% conflict-free GPIO matrix via `pin_map.h` across both 80MHz SPI eye controllers (`SPI2`/`SPI3`), I2S MEMS mic array (`I2S0`), I2S Class-D speaker synth (`I2S1`), and 400kHz I2C sensors.
    - Companion Bonding & Affection Matrix (`petting_purr.h`, `emotion_engine.h`): Accumulates `affectionCharge` (`0.0 - 1.0`) during capacitive stroking, driving gentle `5.5 deg` fond head leans, extended happy afterglow transitions, and stroke-velocity 25Hz purr amplitude boost.
 
+## Center-of-Gravity Physics Balance and Exhibition Demo Stand Collar
+
+To guarantee tip-proof stability during vigorous Maker Faire booth demonstrations and seamless USB-C <-> 18650 power transitions:
+
+1. **Real-Time CoG Balance & Power-Path Validator (`firmware/include/balance_validator.h`, `power_mgr.h`):**
+   - Continuously projects the 130g head assembly center-of-gravity (`cogXMm`, `cogYMm`) from live 3-DOF pan/pitch/roll angles across the base (`R = 52mm`) and exhibition Demo Stand Collar (`R = 64mm`) support footprints.
+   - Evaluates continuous MG90S gravitational pushrod torque (`N*mm`) and scales kinematic slew smoothly if simultaneous tilt momentum and battery sag approach safety thresholds.
+   - Monitors a 250ms transient capture window across every USB-C plug/unplug transition to confirm `AO3401A` + `SS34` power-path switchovers remain well above the 3.35V brownout guardrail.
+
+2. **Bolt-Down Exhibition Demo Stand Collar (`cad/aura_demo_stand_printready.stl`):**
+   - Precision 0.4mm slip-fit perimeter collar (`OD = 148mm`) cradling the weighted `AURA_Desktop_Docking_Stand` with four integrated M4 tabletop mounting ears (`R = 80.5mm`), an acoustic wave-guide notch (`46mm`) preserving front speaker projection, and a rear braided USB-C cable lock cutout (`30mm`).
+
 ## Building and Flashing Firmware
 
 1. Install Visual Studio Code and the PlatformIO IDE extension.

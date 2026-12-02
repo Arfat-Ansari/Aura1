@@ -34,6 +34,7 @@
 #include "power_mgr.h"
 #include "nvs_calibration.h"
 #include "diagnostics.h"
+#include "balance_validator.h"
 #include "web_dashboard.h"
 
 // Hardware subsystem modules
@@ -50,6 +51,7 @@ AuraSleepManager    sleepManager;
 AuraPowerManager    powerManager;
 AuraNvsCalibration  nvsCalibration;
 AuraDiagnostics     diagnosticsEngine;
+AuraBalanceValidator balanceValidator;
 AuraWebDashboard    webDashboard;
 
 // FreeRTOS Task Handles & Synchronization
@@ -78,9 +80,18 @@ void TaskCore0_PerceptionAndComms(void *pvParameters) {
         sensorEngine.update();
         const SensorReadings &localReadings = sensorEngine.getReadings();
 
-        // 2. Poll 18650 battery power management & NVS flash calibration/profile button
+        // 2. Poll 18650 battery power management, NVS flash button & CoG physics balance validator
         powerManager.update(now);
         nvsCalibration.update(now);
+        balanceValidator.update(
+            kinematics.getPan(),
+            kinematics.getPitch(),
+            kinematics.getRoll(),
+            powerManager.getSwitchoverCount(),
+            powerManager.getMaxSwitchoverSagMv(),
+            powerManager.isPowerPathHealthy(),
+            now
+        );
 
         // 3. Thread-safe copy of sensor data for Core 1 consumer
         if (xSemaphoreTake(sensorMutex, pdMS_TO_TICKS(4)) == pdTRUE) {
@@ -179,8 +190,9 @@ void TaskCore1_RenderAndActuation(void *pvParameters) {
         eyeEngine.syncWithVoice(voiceEngine.getAudioLevel(), voiceEngine.getPitchRatio());
         haloLEDs.syncWithVoice(voiceEngine.getAudioLevel());
 
-        // 7. Execute 3-DOF spherical kinematics scaled by thermal derating safeguard
-        kinematics.update(0.12f * diagnosticsEngine.getKinematicSlewScale());
+        // 7. Execute 3-DOF spherical kinematics scaled by thermal and stability safeguards
+        float combinedSlew = diagnosticsEngine.getKinematicSlewScale() * balanceValidator.getRecommendedTiltScale();
+        kinematics.update(0.12f * combinedSlew);
 
         // 8. Stream dual 240x240 circular IPS frames via SPI DMA
         eyeEngine.update(now);
@@ -235,9 +247,10 @@ void setup() {
     explorationEngine.init(startupTime);
     Serial.println("[AURA] Behavior, exploration and emotion engine online");
 
-    // 6. Load NVS Flash Calibration Profiles, Diagnostics, SoftAP Dashboard, ESP-NOW Mesh, and Sleep Manager
+    // 6. Load NVS Flash Calibration Profiles, Diagnostics, Balance Physics, SoftAP Dashboard, ESP-NOW Mesh, and Sleep Manager
     nvsCalibration.init();
     diagnosticsEngine.init();
+    balanceValidator.init(true);
     webDashboard.bindCalibration(&nvsCalibration);
     webDashboard.bindDiagnostics(&diagnosticsEngine);
     kinematics.setTrimOffsets(
