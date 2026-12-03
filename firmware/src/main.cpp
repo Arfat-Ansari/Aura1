@@ -35,6 +35,7 @@
 #include "nvs_calibration.h"
 #include "diagnostics.h"
 #include "balance_validator.h"
+#include "post_selftest.h"
 #include "web_dashboard.h"
 
 // Hardware subsystem modules
@@ -52,6 +53,7 @@ AuraPowerManager    powerManager;
 AuraNvsCalibration  nvsCalibration;
 AuraDiagnostics     diagnosticsEngine;
 AuraBalanceValidator balanceValidator;
+AuraPostSelfTest    postSelfTest;
 AuraWebDashboard    webDashboard;
 
 // FreeRTOS Task Handles & Synchronization
@@ -127,7 +129,7 @@ void TaskCore0_PerceptionAndComms(void *pvParameters) {
             );
         }
 
-        // 6. Update thermal burn-in diagnostics, I2C bus recovery & FreeRTOS watermarks
+        // 6. Update thermal burn-in diagnostics, I2C bus recovery & endurance logger
         diagnosticsEngine.updateCore0(
             now,
             (uint32_t)(micros() - loopStartUs),
@@ -135,6 +137,12 @@ void TaskCore0_PerceptionAndComms(void *pvParameters) {
             kinematics.getPitch(),
             TaskCore0_Handle,
             TaskCore1_Handle
+        );
+        postSelfTest.updateEndurance(
+            now,
+            powerManager.getVoltage(),
+            diagnosticsEngine.getChipTempC(),
+            diagnosticsEngine.getSnapshot().i2cRecoveryCount
         );
 
         // Feed the watchdog
@@ -222,37 +230,36 @@ void setup() {
     // Initialize mutex for thread-safe sensor state sharing
     sensorMutex = xSemaphoreCreateMutex();
 
-    // 1. Initialize display pipeline on Core 1
+    // 1. Initialize actuators, perception buses, Halo, and run POST hardware self-test BEFORE display init
+    kinematics.init();
+    sensorEngine.init();
+    powerManager.init();
+    haloLEDs.init();
+    postSelfTest.runFullSuite(kinematics, sensorEngine, powerManager, haloLEDs);
+    Serial.println("[AURA] 3-DOF kinematics, sensors, power, and POST suite complete");
+
+    // 2. Initialize dual GC9A01 circular IPS display pipeline on Core 1 (clean reset post-SPI test)
     eyeEngine.init();
     Serial.println("[AURA] Dual GC9A01 circular IPS displays initialized");
 
-    // 2. Initialize 3-DOF spherical neck kinematics & servos
-    kinematics.init();
-    Serial.println("[AURA] 3-DOF spherical kinematics & servos online");
-
-    // 3. Initialize perception sensors & battery ADC
-    sensorEngine.init();
-    powerManager.init();
-    Serial.println("[AURA] Sensors, ToF, and power management online");
-
-    // 4. Initialize halo LEDs & I2S voice synthesis
-    haloLEDs.init();
+    // 3. Initialize I2S voice synthesis engine
     voiceEngine.init();
-    Serial.println("[AURA] Halo LEDs and MAX98357A voice synth online");
+    Serial.println("[AURA] MAX98357A I2S voice synth online");
 
-    // 5. Initialize emotion state machine, behavior tree, and exploration engine
+    // 4. Initialize emotion state machine, behavior tree, and exploration engine
     uint32_t startupTime = millis();
     emotionEngine.init(startupTime);
     behaviorEngine.init(startupTime);
     explorationEngine.init(startupTime);
     Serial.println("[AURA] Behavior, exploration and emotion engine online");
 
-    // 6. Load NVS Flash Calibration Profiles, Diagnostics, Balance Physics, SoftAP Dashboard, ESP-NOW Mesh, and Sleep Manager
+    // 5. Load NVS Calibration, Diagnostics, Balance Physics, POST API, SoftAP Dashboard & Mesh
     nvsCalibration.init();
     diagnosticsEngine.init();
     balanceValidator.init(true);
     webDashboard.bindCalibration(&nvsCalibration);
     webDashboard.bindDiagnostics(&diagnosticsEngine);
+    webDashboard.bindValidators(&balanceValidator, &postSelfTest);
     kinematics.setTrimOffsets(
         nvsCalibration.getPanTrim(),
         nvsCalibration.getPitchTrim(),

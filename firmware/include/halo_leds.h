@@ -55,6 +55,14 @@ public:
         FastLED.setBrightness(b);
     }
 
+    // Immediate uniform RGB indicator override (used by POST status & alerts)
+    void setSolidColor(uint8_t r, uint8_t g, uint8_t b) {
+        for (int i = 0; i < NUM_HALO_LEDS; i++) {
+            leds[i] = CRGB(r, g, b);
+        }
+        FastLED.show();
+    }
+
     void update(uint32_t now) {
         phase += 0.04f;
         if (phase > 2.0f * PI) phase -= 2.0f * PI;

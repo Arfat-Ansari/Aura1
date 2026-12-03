@@ -630,6 +630,19 @@ To guarantee tip-proof stability during vigorous Maker Faire booth demonstration
 2. **Bolt-Down Exhibition Demo Stand Collar (`cad/aura_demo_stand_printready.stl`):**
    - Precision 0.4mm slip-fit perimeter collar (`OD = 148mm`) cradling the weighted `AURA_Desktop_Docking_Stand` with four integrated M4 tabletop mounting ears (`R = 80.5mm`), an acoustic wave-guide notch (`46mm`) preserving front speaker projection, and a rear braided USB-C cable lock cutout (`30mm`).
 
+## End-to-End POST Hardware Self-Test & Endurance Logging
+
+Before launching the Core 1 real-time animation loop, AURA 1 runs a deterministic boot-time Power-On Self-Test (`firmware/include/post_selftest.h`) across all carrier buses and actuators:
+
+1. **Automated Hardware Bus & Sensor Audit (`AuraPostSelfTest::runFullSuite()`):**
+   - **I2C Discovery (400kHz):** Pulses `VL53L1X` `XSHUT` and confirms ACK responses on `0x29` (VL53L1X), `0x6B` (QMI8658C), and `0x36` (AS5600).
+   - **SPI2/SPI3 & Backlight Gate:** Exercises dual GC9A01 CS/DC/RST control pins and PWM MOSFET gate lines prior to DMA display initialization.
+   - **Capacitive Touch Noise Window & Servo Micro-Sweep:** Captures 16 raw crown touch samples to flag EMI noise (`> 6%` pk-pk), verifies `18650` battery divider headroom, and performs a safe micro-sweep while holding `>= 3.25V`.
+   - **Visual Status & Web JSON Endpoints:** Flashes emerald Halo on clean `PASS` (`0x00FF88`), crimson (`0xFF2244`) on any fault bitmask, logs 60-second endurance heartbeats, and serves live diagnostics via `/api/post` and `/api/balance`.
+
+2. **Detachable Optical Calibration Test Jig (`cad/aura_post_jig_printready.stl`):**
+   - Two M4 mounting arms lock onto the front Demo Stand Collar ears without obstructing the acoustic slot, positioning a rigid matte-white optical target paddle directly in front of the visor `VL53L1X` aperture for repeatable bench tests.
+
 ## Building and Flashing Firmware
 
 1. Install Visual Studio Code and the PlatformIO IDE extension.

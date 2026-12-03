@@ -23,6 +23,8 @@
 #include "power_mgr.h"
 #include "nvs_calibration.h"
 #include "diagnostics.h"
+#include "balance_validator.h"
+#include "post_selftest.h"
 
 // Access Point Credentials
 #define AURA_AP_SSID "AURA-1-COMPANION"
@@ -44,6 +46,8 @@ private:
     AuraCalibrationTrims trims;
     AuraNvsCalibration *calMgr;
     AuraDiagnostics *diagMgr;
+    AuraBalanceValidator *balMgr;
+    AuraPostSelfTest *postMgr;
     uint32_t lastClientPollMs;
     bool apActive;
 
@@ -51,7 +55,9 @@ private:
     static const char INDEX_HTML[] PROGMEM;
 
 public:
-    AuraWebDashboard() : server(80), calMgr(nullptr), diagMgr(nullptr), lastClientPollMs(0), apActive(false) {
+    AuraWebDashboard() :
+        server(80), calMgr(nullptr), diagMgr(nullptr), balMgr(nullptr), postMgr(nullptr),
+        lastClientPollMs(0), apActive(false) {
         trims.panOffsetDeg   = 0.0f;
         trims.pitchOffsetDeg = 0.0f;
         trims.rollOffsetDeg  = 0.0f;
@@ -75,6 +81,11 @@ public:
 
     void bindDiagnostics(AuraDiagnostics *mgr) {
         diagMgr = mgr;
+    }
+
+    void bindValidators(AuraBalanceValidator *bal, AuraPostSelfTest *post) {
+        balMgr = bal;
+        postMgr = post;
     }
 
     void init() {
@@ -158,6 +169,16 @@ public:
         // 4-Hour Burn-In Thermal & FreeRTOS Diagnostics Stream
         server.on("/api/diagnostics", HTTP_GET, [this]() {
             String json = diagMgr ? diagMgr->buildDiagnosticsJson() : "{\"status\":\"unavailable\"}";
+            server.send(200, "application/json", json);
+        });
+
+        server.on("/api/balance", HTTP_GET, [this]() {
+            String json = balMgr ? balMgr->buildBalanceJson() : "{\"status\":\"unavailable\"}";
+            server.send(200, "application/json", json);
+        });
+
+        server.on("/api/post", HTTP_GET, [this]() {
+            String json = postMgr ? postMgr->buildPostJson() : "{\"status\":\"unavailable\"}";
             server.send(200, "application/json", json);
         });
 
