@@ -643,6 +643,20 @@ Before launching the Core 1 real-time animation loop, AURA 1 runs a deterministi
 2. **Detachable Optical Calibration Test Jig (`cad/aura_post_jig_printready.stl`):**
    - Two M4 mounting arms lock onto the front Demo Stand Collar ears without obstructing the acoustic slot, positioning a rigid matte-white optical target paddle directly in front of the visor `VL53L1X` aperture for repeatable bench tests.
 
+## Gerber Production Pack and Final Mechanical Clearances
+
+Before sending the carrier board out for fabrication, I generated the full RS-274X Gerber and Excellon drill package directly from `hardware/pcb/aura_carrier_board.kicad_pcb` and checked every mechanical fit inside the Blender assembly:
+
+1. **Production Gerber & Drill Bundle (`hardware/pcb/gerber/`, `hardware/pcb/aura_carrier_board_gerbers.zip`):**
+   - Includes all 2-layer copper (`F_Cu.gtl`, `B_Cu.gbl`), soldermask (`F_Mask.gts`, `B_Mask.gbs`), top stencil paste (`F_Paste.gtp`), silkscreen (`F_Silkscreen.gto`, `B_Silkscreen.gbo`), 98.0 mm circular `Edge_Cuts.gm1`, plated/non-plated Excellon drills (`PTH.drl`: 53 hits across 0.7/0.8/1.0 mm, `NPTH.drl`: 4x 3.2 mm M3 mounting holes), and `aura_carrier_board-job.gbrjob`.
+   - Verified furthest copper pad center sits at R = 46.02 mm (2.98 mm edge clearance) with 7.40 mm of FR-4 wall around the M3 mounting holes.
+
+2. **Full CAD-to-PCB Clearance Check (`hardware/pcb/mechanical_clearance_report.md`):**
+   - Caught and fixed a 1.58 mm X/Y mismatch where the four CAD `M3` brass standoffs sat at `(+-33.5, +-23.5)` instead of the PCB's `(+-32.0, +-24.0)` mounting holes, aligning both parts to 0.00 mm concentric offset.
+   - Confirmed 5.20 mm radial PCB-to-torso clearance inside the 108.4 mm inner cavity, 5.20-5.90 mm vertical clearance above the `TP4056` and `MAX98357A` breakout boards, 0.35 mm neck halo running clearance under the skull frame, and 0.40 mm slip-fit collar tolerance on the desktop stand.
+
+![AURA-1 Day 26 Gerber Pack & Clearances Render](images/aura_day26_4_clearance_xray.png)
+
 ## Building and Flashing Firmware
 
 1. Install Visual Studio Code and the PlatformIO IDE extension.
