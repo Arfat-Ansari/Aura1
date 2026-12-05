@@ -657,6 +657,17 @@ Before sending the carrier board out for fabrication, I generated the full RS-27
 
 ![AURA-1 Day 26 Gerber Pack & Clearances Render](images/aura_day26_4_clearance_xray.png)
 
+## Hardware Assembly Guide and Wiring Harness Manual
+
+For anyone building AURA 1 from the `cad/` STL files and the `98.00 mm` Rev 2.0 carrier PCB, the full illustrated step-by-step build book is now documented in [`docs/ASSEMBLY_GUIDE.md`](docs/ASSEMBLY_GUIDE.md):
+
+1. **Mechanical Build Stages (`cad/*.stl`, `15` Print-Ready Parts):**
+   - Covers Stage 1 base chassis acoustic gasket seating, sub-PCB mounting (`TP4056` and `MAX98357A`), aligned `(+-32.00, +-24.00) mm` M3 standoffs, Strain Relief clamp assembly, Stage 2 `608ZZ` bearing & neck pushrod installation, Stage 3 dual `GC9A01` / `VL53L1X` / `INMP441` optics installation, and `18650` Li-Ion door closure.
+2. **Pin-for-Pin Wiring Harness & Pre-Power Bench Checks (`J1`-`J12`, `TP1`, `pin_map.h`):**
+   - Maps all 12 carrier board headers and crown copper foil pad (`GPIO 1`) with exact pin ordering, wire gauges (`22 AWG` power/speaker vs `28 AWG` silicone flex looms through the `7.70 mm` neck cable guide sleeve), polarity warnings (`J12`), and the dry multimeter + Boot POST verification checklist prior to snapping the torso cowling shut.
+
+![AURA-1 Day 27 Head Optics & Magnetic Visor Assembly](images/aura_day27_3_stage3_head_optics_color.png)
+
 ## Building and Flashing Firmware
 
 1. Install Visual Studio Code and the PlatformIO IDE extension.
