@@ -395,32 +395,47 @@ AURA 1 uses the multi-zone Region of Interest (ROI) capabilities of the ST VL53L
     - Infill: 25% gyroid
     - Note: Protective socket cup (R=57.8mm inner pocket, 135mm overall collar) with twin symmetrical gooseneck towers locking the skull/neck gimbal against luggage transit shear loads. Integrates underside triple convection vent channels, front speaker acoustic window, rear USB-C/GPIO-13 burn-in cutout, and dual strap slots for travel pack securing.
 
-## Bill of Materials and Real-World Manufacturing Budget
+## Bill of Materials and Real-World Manufacturing Budget (Rev 2.0 Reconciled)
 
-AURA 1 is designed to be affordable to build for high-school students, makers, and hobbyists. Below is the itemized cost breakdown comparing in-house 3D printing against ordering parts from commercial 3D printing service bureaus in India.
+AURA 1 is designed to stay buildable for students and solo makers whether sourcing locally in **India (INR)** or ordering factory SMT + local modules in **Shenzhen / Huaqiangbei & JLCPCB/LCSC (RMB / USD)**. All Carrier PCB parts match the verified 39-row `hardware/pcb/jlcpcb_bom.csv` manifest (`84 INR = 1 USD`, `7.20 RMB = 1 USD` reference rates).
 
-### 1. 3D Printing Enclosure and Gimbals (5 Custom Parts)
-- Total net model mass: ~182g (~220g including supports, brim, and purge).
-- Path A - Commercial Online 3D Printing Service Bureau in India (Robu 3D / Think3D / local bureaus):
-  * Material rate: Rs 7.50 to Rs 9.50 per gram for Tough PLA / PETG (~Rs 1,700 base).
-  * 18% GST and tracked courier delivery included.
-  * Turnkey commercial 3D printing cost: Rs 1,600 to Rs 2,100 INR (~$22 to $25 USD).
-- Path B - Self-Printed at Home or Maker Lab:
-  * Consumes ~220g from a 1kg spool of Tough PLA / PETG (Rs 1,150 per spool).
-  * Pro-rated material cost: Rs 260 to Rs 320 INR (~$3.50 USD).
+### 1. 3D Printed Enclosure, Gimbals & Stand Kit (`15` STLs in `cad/`)
+- Total net print mass across all 15 `printready` STL files (chassis, skull, visor, cowling, diffuser, desk stand, demo collar, travel cradle, POST test jig): `~460g` Tough PLA / PETG (`~520g` with brims and supports).
+- **Self-Printed (1 kg Spool):** `Rs 510 INR` (`$6.05 USD`) in India (@ Rs 1,100/kg) / `28 RMB` (`$3.90 USD`) in Shenzhen (@ 60 RMB/kg).
+- **Commercial 3D Print Bureau:** `Rs 2,450 INR` (`$29.15 USD`) via Robu 3D / Think3D India / `120 RMB` (`$16.65 USD`) via JLC3DP Shenzhen.
 
-### 2. Itemized Electronics and Hardware Sourcing (Retail India)
-- Compute and Displays: ESP32-S3 DevKit N16R8 (Rs 650) + 2x GC9A01 1.28-inch circular IPS displays (Rs 988) = Rs 1,638 INR ($19.55 USD).
-- Motion and Kinematics: 3x TowerPro MG90S metal gear micro servos (Rs 780) + 608ZZ precision bearing (Rs 73) + M2 brass ball linkage tie rods (Rs 240) = Rs 1,093 INR ($13.00 USD).
-- Sensors and Perception: ST VL53L1X time-of-flight laser ranging module (Rs 589) + 2x INMP441 I2S MEMS microphones (Rs 280) + copper touch foil electrode (Rs 60) = Rs 929 INR ($11.05 USD).
-- Audio and Halo Lighting: 28mm 4-ohm 2W neodymium acoustic speaker (Rs 95) + MAX98357A I2S 3.2W amplifier (Rs 289) + WS2812B 12-LED RGB ring (Rs 110) = Rs 494 INR ($5.90 USD).
-- Battery and Power Subsystem: 18650 3.7V Li-ion cell (Rs 260) + TP4056 Type-C charger (Rs 25) + mini SPDT slide switch (Rs 15) + mini 3.3V 2A buck regulator (Rs 175) + 470uF reservoir capacitor and divider resistors (Rs 45) = Rs 520 INR ($6.23 USD).
-- Fasteners, Magnets, and Wiring: 8x N52 neodymium disc magnets (Rs 90) + M2/M3 stainless screws and brass heat-set inserts (Rs 180) + 30 AWG silicone wire and JST connectors (Rs 120) = Rs 390 INR ($4.68 USD).
-- Total Hardware and Electronics: Rs 5,064 INR ($60.40 USD).
+### 2. Custom Rev 2.0 `98mm` Carrier PCB & Factory SMT (`hardware/pcb/`)
+- Generated from `hardware/pcb/aura_carrier_board_gerbers.zip`, `jlcpcb_bom.csv` (39 line items), and `jlcpcb_cpl.csv`.
+- Includes soldered `ESP32-S3-WROOM-1-N16R8` (`C2913200`), `SY8089AAAC` 3.3V 2A buck (`C2837340`), `TP4056` charger (`C16581`), `AO3401A` power-path P-FET (`C15127`), `MAX98357AETE+T` Class-D amp (`C910544`), `USBLC6-2SC6` TVS (`C7519`), `SS34` (`C8678`), `2.0A` PTC fuse (`C182442`), `USB-C` (`C7416410`), `2.2uH` inductor (`C107297`), `470uF` cap (`C331393`), dual status LEDs, `SW1..SW3`, and headers `J2..J12`.
+- **Single-Unit Amortized Cost (5-board batch):** `Rs 1,260 INR` (`$15.00 USD` India DIY LCSC/local assembly) / `126 RMB` (`$17.50 USD` JLCPCB Econ PCBA + stencil share).
 
-### 3. Total Project Cost Summary
-- Self-Printed (Pro-rated material): Rs 5,490 INR (~$65.50 USD).
-- Commercial 3D Printing Service Bureau (Turnkey India): Rs 7,064 INR (~$84.50 USD).
+### 3. Itemized Off-Board Modules, Optics, Actuators & Hardware
+
+| Subsystem / Line Item | Qty | India Retail (INR) | Shenzhen / Huaqiangbei (RMB) | Primary Sourcing Channels |
+| :--- | :---: | :---: | :---: | :--- |
+| `GC9A01` 1.28" 240x240 Circular IPS LCD | 2 | Rs 988 | 38 RMB | Robu.in / Evelta (IN) ; Taobao / HQB SEG (SZ) |
+| `VL53L1X` Laser ToF Ranging Module | 1 | Rs 589 | 16 RMB | Robu.in / Thingbits (IN) ; LCSC / HQB (SZ) |
+| `INMP441` I2S Digital MEMS Microphone | 2 | Rs 280 | 12 RMB | ElectronicsComp / Robu (IN) ; HQB (SZ) |
+| `AS5600` 12-Bit Magnetic Pan Encoder | 1 | Rs 165 | 6 RMB | Quartz / Robu (IN) ; Taobao / LCSC (SZ) |
+| `QMI8658C` 6-Axis IMU Breakout | 1 | Rs 260 | 10 RMB | Evelta / Robu (IN) ; LCSC / HQB (SZ) |
+| Copper Crown Foil Electrode + `SPDT` Switch | 1+1 | Rs 75 | 4 RMB | Local electronics shop (IN) ; HQB SEG (SZ) |
+| `MG90S` Metal-Gear Micro Servo | 3 | Rs 780 | 27 RMB | Robu.in / FlyRobo (IN) ; TowerPro HQB (SZ) |
+| `608ZZ` Steel Bearing + Carbon Rods + Ball Links | 1+2+4 | Rs 313 | 11 RMB | Hobby/Hardware store (IN) ; SEG Bearing Hall (SZ) |
+| `28mm` 4-Ohm 2W Speaker + `12-LED WS2812B` Ring | 1+1 | Rs 205 | 10 RMB | Robu.in / Local audio (IN) ; HQB Audio Stall (SZ) |
+| `18650` 3.7V 3000mAh Protected Li-Ion Cell | 1 | Rs 260 | 14 RMB | Robu.in / Batteries (IN) ; EVE / Lishen HQB (SZ) |
+| `M3`/`M2`/`M4` Standoffs + `10x` N52 Magnets + Silicone Wire | Set | Rs 460 | 18 RMB | BoltStore / MagnetIndia (IN) ; SEG Fastener Hall (SZ) |
+| **Off-Board Electronics & Mechanics Subtotal** | - | **Rs 4,375 INR** | **166 RMB ($23.05)** | `3,915 INR` modules/power + `460 INR` hardware |
+
+### 4. Reconciled Total Per-Unit Build Cost Summary
+
+| Build Path | Printing | Rev 2.0 Carrier PCB | Off-Board & Hardware | Verified Total |
+| :--- | :---: | :---: | :---: | :---: |
+| **India Maker Lab (Self-Printed + DIY Carrier)** | Rs 510 | Rs 1,260 | Rs 4,375 | **Rs 6,145 INR (~$73.15 USD)** |
+| **India Turnkey Commercial 3D Bureau** | Rs 2,450 | Rs 1,260 | Rs 4,375 | **Rs 8,085 INR (~$96.25 USD)** |
+| **Shenzhen Maker Expo (Self-Print + JLCPCB + HQB)** | 28 RMB | 126 RMB | 166 RMB | **320 RMB (~$44.45 USD)** |
+| **Shenzhen Turnkey (JLC3DP + JLCPCB + HQB)** | 120 RMB | 126 RMB | 166 RMB | **412 RMB (~$57.20 USD)** |
+
+![AURA-1 Day 28 Complete Reconciled BOM & Hardware Stack](images/aura_day28_3_full_exploded_bom_kit_color.png)
 
 ## Magnetic Face Visor and Cosmetic Cowling
 

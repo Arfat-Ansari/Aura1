@@ -12,7 +12,7 @@
 AURA-1 is a high-performance cybernetic animatronic desktop companion. Electrically, it merges mixed-signal inductive electromechanical loads (three TowerPro MG90S metal-gear servos generating up to 2.4A combined stall surges) with sensitive digital perception sensors (ST VL53L1X laser Time-of-Flight ranging, ams AS5600 12-bit magnetic encoder, QST QMI8658C 6-axis IMU, and TDK INMP441 24-bit I2S MEMS microphone) and dual high-speed visual display pipelines (GC9A01 1.28" 240x240 circular IPS displays running over 80 MHz SPI DMA).
 
 To guarantee industrial-grade reliability during multi-day live exhibitions at Maker Faire Shenzhen without microcontroller brownouts, thermal throttling, or RF degradation, AURA-1 implements:
-1. **Isolated Dual-Rail Power Tree:** Direct 5.0V USB-C VBUS powering the servo and illumination rail via a 2.5A PTC resettable fuse and 470uF low-ESR reservoir capacitor, paired with an onboard **Silergy SY8089AAAC 2.0A synchronous step-down buck converter** supplying an ultra-low-noise 3.3V digital logic rail at 93.2% efficiency ($<15\text{mV}_{\text{p-p}}$ ripple).
+1. **Isolated Dual-Rail Power Tree:** Direct 5.0V USB-C VBUS powering the servo and illumination rail via a 2.0A hold / 4.0A trip PTC resettable fuse and 470uF low-ESR reservoir capacitor, paired with an onboard **Silergy SY8089AAAC 2.0A synchronous step-down buck converter** supplying an ultra-low-noise 3.3V digital logic rail at 93.2% efficiency ($<15\text{mV}_{\text{p-p}}$ ripple).
 2. **Conflict-Free ESP32-S3 Pin Mapping:** Complete isolation of the 12 internal Octal PSRAM / Quad Flash pins (GPIO 26-37) to prevent fatal silicon bus contention, mapping all 24 required peripheral interfaces to validated general-purpose IOs.
 3. **ESD and Transient Suppression:** Full USBLC6-2SC6 TVS diode clamping on USB D+/D- and VBUS, SS34 Schottky reverse polarity blocking, and RC/series damping termination on high-speed SPI and PWM lines.
 
@@ -191,12 +191,12 @@ The **ESP32-S3-WROOM-1-N16R8** is packaged in a 41-pad surface mount castellated
 ## 4. Subsystem Circuit Schematics & Detailed Connectivity
 
 ### 4.1 USB-C Power In & ESD Protection Subsystem
-The USB Type-C connector is a standard 16-pin hybrid SMD/through-hole receptacle (LCSC Part # `C2765186`).
+The USB Type-C connector is a standard 16-pin hybrid SMD/through-hole receptacle (LCSC Part # `C7416410`).
 ```
           USB TYPE-C 16-PIN RECEPTACLE
         +------------------------------+
         | A1, B1, A12, B12  (GND)      |     > GND Plane
-        | A4, B4, A9, B9    (VBUS)     |     > [PTC FUSE 2.5A]   > VBUS_FUSED
+        | A4, B4, A9, B9    (VBUS)     |     > [PTC FUSE 2.0A]   > VBUS_FUSED
         | A5                (CC1)      |     [5.1k Ohm 1%]  > GND
         | B5                (CC2)      |     [5.1k Ohm 1%]  > GND
         | A6, B6            (D+)       |     > [USBLC6-2SC6 Pin 1/6]   > ESP32-S3 GPIO 20 (USB_D_POS)
@@ -209,7 +209,7 @@ The USB Type-C connector is a standard 16-pin hybrid SMD/through-hole receptacle
 - **SS34 Schottky Diode:** 3A, 40V diode in SMA package placed in series with the motor power feed to prevent back-EMF or external bench supply reverse-connection damage.
 
 ### 4.2 Silergy SY8089AAAC Synchronous Buck Converter Subsystem
-The SY8089AAAC is a high-efficiency 1.0 MHz, 2.0A synchronous step-down converter in an ultra-compact SOT-23-5 package (LCSC Part # `C78988`).
+The SY8089AAAC is a high-efficiency 1.0 MHz, 2.0A synchronous step-down converter in an ultra-compact SOT-23-5 package (LCSC Part # `C2837340`).
 ```
                   SY8089AAAC BUCK CONVERTER SCHEMATIC
                      +-------------------+
