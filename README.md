@@ -683,6 +683,15 @@ For anyone building AURA 1 from the `cad/` STL files and the `98.00 mm` Rev 2.0 
 
 ![AURA-1 Day 27 Head Optics & Magnetic Visor Assembly](images/aura_day27_3_stage3_head_optics_color.png)
 
+## Showcase Demo Script and Exhibition Booth Guide
+
+For live Maker Faire Shenzhen booth operations and showcase filming, see [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md):
+
+- **Pitch & Live Feature Flow:** 15-second and 60-second pitches paired with a 90-second 6-step interaction cue sheet (`POST` boot, `VL53L1X` ToF tracking, `INMP441` stereo sound turn, `25 Hz` capacitive crown purr, `AO3401A` USB-unplug battery demo, and `192.168.4.1` SoftAP UI).
+- **Video Shot List & Daily SOP:** Shot-by-shot 90-second video storyboard, morning `aura_post_jig_printready.stl` optical POST check, `SW3` (`GPIO 13`) `PROFILE_SHENZHEN_EXPO` switch checklist, crowd fault recovery table, and overnight locking inside `aura_travel_cradle_printready.stl`.
+
+![AURA-1 Day 29 Maker Faire Exhibition Transit Cradle](images/aura_day29_2_transit_cradle_mode_color.png)
+
 ## Building and Flashing Firmware
 
 1. Install Visual Studio Code and the PlatformIO IDE extension.
