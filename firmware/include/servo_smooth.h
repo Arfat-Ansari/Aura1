@@ -1,5 +1,5 @@
 /*
- * servo_smooth.h — AURA-1 Servo Smoothing Engine
+ * servo_smooth.h -- AURA-1 Servo Smoothing Engine
  * Arfat Ansari | Nov 2026
  *
  * makes the neck not jerk around like a broken toy

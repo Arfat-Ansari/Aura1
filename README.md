@@ -35,7 +35,12 @@ Aura1/
     aura_battery_door_printready.stl      # Quick-release magnetic battery service hatch door
     aura_strain_clamp_printready.stl      # Internal chassis wire strain-relief bridge and calibration switch mount
     aura_travel_cradle_printready.stl     # Snap-fit transit travel cradle and gimbal neck stabilization dock
+    aura_demo_stand_printready.stl        # M4-bolted exhibition booth retention collar around desktop stand
+    aura_post_jig_printready.stl          # Detachable front M4 optical calibration target paddle jig
     aura_assembly.blend                   # Full Blender 4.2 parametric 3D CAD assembly
+  docs/
+    ASSEMBLY_GUIDE.md                     # Illustrated stage-by-stage assembly and J1-J12 harness manual
+    DEMO_SCRIPT.md                        # 90-second live cue sheet, video storyboard, and booth SOP
   hardware/
     circuit_architecture.md               # Complete electrical power and PCB design specification
     pcb/
@@ -43,6 +48,10 @@ Aura1/
       aura_carrier_board.kicad_sch        # Complete KiCad 7/8 electrical schematic (125 symbols, 224 wires)
       aura_carrier_board.kicad_pro        # KiCad/EasyEDA Pro import project linking schematic and PCB
       aura_carrier_board.epro             # EasyEDA Pro project metadata descriptor
+      aura_carrier_board_easyeda.zip      # Complete zipped KiCad/EasyEDA source archive
+      aura_carrier_board_gerbers.zip      # Production RS-274X Gerber + Excellon drill pack
+      gerber/                             # Unpacked 2-layer Gerber, mask, silk, paste, and drill files
+      mechanical_clearance_report.md      # Verified CAD-to-PCB alignment and clearance audit table
       aura_pcb_populated_3d.blend         # Populated 3D carrier motherboard Blender CAD model
       jlcpcb_bom.csv                      # SMT manufacturing BOM with LCSC part numbers
       jlcpcb_cpl.csv                      # SMT Pick-and-Place component centroid coordinates
@@ -71,6 +80,8 @@ Aura1/
       sleep_manager.h                   # Deep-sleep power optimization and sub-12mA wake stubs
       nvs_calibration.h                 # Wear-leveled NVS flash calibration trims and dual profiles
       diagnostics.h                     # Continuous 4-hour thermal burn-in monitor and FreeRTOS profiling
+      balance_validator.h               # Center-of-gravity kinematics balance and sag margin validator
+      post_selftest.h                   # Boot-time I2C, SPI2/3, touch EMI, and servo micro-sweep POST
       pin_map.h                         # Authoritative Rev 2.0 PCB-to-firmware GPIO pin matrix
     src/
       main.cpp                          # Dual-core FreeRTOS main loop and task scheduler
@@ -691,6 +702,15 @@ For live Maker Faire Shenzhen booth operations and showcase filming, see [`docs/
 - **Video Shot List & Daily SOP:** Shot-by-shot 90-second video storyboard, morning `aura_post_jig_printready.stl` optical POST check, `SW3` (`GPIO 13`) `PROFILE_SHENZHEN_EXPO` switch checklist, crowd fault recovery table, and overnight locking inside `aura_travel_cradle_printready.stl`.
 
 ![AURA-1 Day 29 Maker Faire Exhibition Transit Cradle](images/aura_day29_2_transit_cradle_mode_color.png)
+
+## Release v1.0 Freeze and Maker Faire Shenzhen 2026 Readiness
+
+Tag `v1.0` marks the final pre-exhibition freeze for Hack Club Fallen and Maker Faire Shenzhen 2026 after a full repository verification pass:
+
+- **Firmware & Hardware Freeze:** All 21 C++ modular headers and `src/main.cpp` are frozen against `firmware/include/pin_map.h` (`GPIO 26..37` Octal PSRAM isolation enforced), with 100% pure ASCII encoding validated across every source file, KiCad source, Gerber/Excellon output, CSV BOM/CPL, and markdown doc.
+- **Complete Self-Contained Build Package:** Includes all 15 `printready` STL files in `cad/`, RS-274X Gerbers (`hardware/pcb/aura_carrier_board_gerbers.zip`), EasyEDA/KiCad sources (`hardware/pcb/aura_carrier_board_easyeda.zip`), mechanical clearance audit (`hardware/pcb/mechanical_clearance_report.md`), illustrated wiring guide (`docs/ASSEMBLY_GUIDE.md`), reconciled India/Shenzhen BOM, and live booth cue sheet (`docs/DEMO_SCRIPT.md`).
+
+![AURA-1 v1.0 Final Release Showcase](images/aura_day30_1_v1_release_hero_color.png)
 
 ## Building and Flashing Firmware
 
