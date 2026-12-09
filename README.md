@@ -28,7 +28,7 @@ Most commercial desktop robots cost hundreds of dollars, and the cheaper DIY kit
 
 All hardware files, 3D printable STLs, documentation, and firmware are included inside this repo:
 
-- **`cad/`**: Full Blender master assembly (`aura_assembly.blend`) plus all **15 print-ready STL parts**:
+- **`cad/`**: Full Blender master assembly (`aura_assembly.blend`), **15 print-ready STL parts**, and **15 matching ISO-10303-21 `.step` CAD files**:
   - Core shell & mechanics: `aura_base_chassis_printready.stl`, `aura_skull_head_printready.stl`, `aura_servo_bracket_printready.stl`, `aura_turntable_bearing_printready.stl`, `aura_face_visor_printready.stl`, `aura_skull_cap_printready.stl`, `aura_halo_diffuser_printready.stl`, `aura_torso_cowl_printready.stl`, `aura_cable_guides_printready.stl`, `aura_battery_door_printready.stl`, `aura_strain_clamp_printready.stl`
   - Stands & testing jigs: `aura_desk_stand_printready.stl`, `aura_demo_stand_printready.stl`, `aura_travel_cradle_printready.stl`, `aura_post_jig_printready.stl`
 - **`hardware/`**:
