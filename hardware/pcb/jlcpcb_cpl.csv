@@ -1,14 +1,18 @@
 Designator,Val,Package,Mid X,Mid Y,Rotation,Layer
+C1,22uF 10V X5R Buck Output MLCC,SMD-0805,-14.0,-24.5,0.0,Top
+C2,22uF 10V X5R Buck Output MLCC,SMD-0805,-10.5,-24.5,0.0,Top
+C3,10uF 16V X5R Buck Input MLCC,SMD-0805,-21.5,-32.0,90.0,Top
 C4,470uF 16V Low-ESR Bulk Capacitor,Radial-6.3mm,18.0,-32.0,0.0,Top
-C1,22uF 10V X5R MLCC,SMD-0805,-14.0,-24.5,0.0,Top
-C2,22uF 10V X5R MLCC,SMD-0805,-11.0,-24.5,0.0,Top
-C3,10uF 16V X5R MLCC,SMD-0805,-21.5,-32.0,90.0,Top
-C5,100nF 16V X7R MLCC,SMD-0402,-21.5,-28.0,0.0,Top
-C6,22pF C0G Feedforward Cap,SMD-0402,-16.0,-27.5,0.0,Top
-D1,SS34 3A Schottky Diode,SMA,8.0,-38.0,0.0,Top
-D2,USBLC6-2SC6 ESD TVS,SOT-23-6,0.0,-34.5,0.0,Top
-F1,SMD1206P200TF 2A PTC Fuse,SMD-1206,-6.5,-38.5,0.0,Top
+C5,100nF 16V X7R Decoupling MLCC,SMD-0402,-21.5,-28.0,0.0,Top
+C6,22pF C0G Phase-Lead Feedforward Cap,SMD-0402,-16.0,-27.5,0.0,Top
+C7,1uF 16V X7R Reset Delay MLCC,SMD-0603,-26.0,5.0,0.0,Top
+D1,SS34 3A 40V Schottky Blocking Diode,SMA,6.5,-38.5,0.0,Top
+D2,USBLC6-2SC6 USB ESD TVS Array,SOT-23-6,0.0,-34.5,0.0,Top
+F1,SMD1206P200TF 2A Hold PTC Fuse,SMD-1206,-10.0,-38.5,0.0,Top
 J1,USB-C 16-Pin Receptacle,USB-C-16P,0.0,-42.0,180.0,Top
+J10,Pin Header 1x2 JST-XH 2.54mm (28mm 4-Ohm Speaker),TH-1x2,-27.0,-11.0,90.0,Top
+J11,Pin Header 1x3 2.54mm (WS2812B RGB Halo),TH-1x3,38.0,-16.0,90.0,Top
+J12,JST-PH 2.0mm 1x2 (18650 3.7V Li-Ion Cell),JST-PH-2P,27.0,-32.0,0.0,Top
 J2,Pin Header 1x3 2.54mm (Pan Servo),TH-1x3,-20.0,-18.0,0.0,Top
 J3,Pin Header 1x3 2.54mm (Tilt Left Servo),TH-1x3,0.0,-18.0,0.0,Top
 J4,Pin Header 1x3 2.54mm (Tilt Right Servo),TH-1x3,20.0,-18.0,0.0,Top
@@ -17,24 +21,30 @@ J6,Pin Header 1x8 2.54mm (Right GC9A01 Display),TH-1x8,18.0,36.0,0.0,Top
 J7,Pin Header 1x6 2.54mm (VL53L1X ToF Sensor),TH-1x6,0.0,42.0,0.0,Top
 J8,Pin Header 1x6 2.54mm (INMP441 I2S Mic),TH-1x6,38.0,0.0,90.0,Top
 J9,Pin Header 1x4 2.54mm (AS5600 Magnetic Encoder),TH-1x4,-38.0,0.0,90.0,Top
-J10,Pin Header 1x2 2.54mm (28mm Speaker),TH-1x2,-27.0,-11.0,90.0,Top
-J11,Pin Header 1x3 2.54mm (WS2812B RGB Halo),TH-1x3,38.0,-16.0,90.0,Top
-J12,JST-PH 2P (18650 Battery Pack),JST-PH-2P,27.0,-32.0,0.0,Top
 L1,2.2uH 2.5A Shielded Power Inductor,NR4018,-8.0,-32.0,0.0,Top
-LED1,LED 0603 Green (NVS/Power Lightpipe),SMD-0603,5.6,-44.0,0.0,Top
-LED2,LED 0603 Cyan (Profile Lightpipe),SMD-0603,-5.6,-44.0,0.0,Top
-Q1,AO3401A P-MOSFET Power-Path,SOT-23-3,12.0,-38.0,0.0,Top
-Q2,2N7002 N-MOSFET Backlight Gate,SOT-23-3,11.0,27.0,0.0,Top
-R1,5.1k Ohm 1% CC Resistor,SMD-0603,-4.5,-43.5,90.0,Top
-R2,100k Ohm 1% Buck Top Resistor,SMD-0603,-19.0,-27.5,0.0,Top
-R3,22k Ohm 1% Buck Bottom Resistor,SMD-0603,-19.0,-24.5,0.0,Top
-R4,10k Ohm 1% GPIO45 Strap Pull-Down,SMD-0603,-13.5,14.5,0.0,Top
-R5,4.7k Ohm 1% I2C Pull-Up,SMD-0603,14.0,22.0,0.0,Top
+LED1,LED 0603 Emerald Green (NVS/Power Lightpipe),SMD-0603,9.0,-44.0,0.0,Top
+LED2,LED 0603 Ice Cyan (Profile Lightpipe),SMD-0603,-9.0,-44.0,0.0,Top
+Q1,AO3401A 30V 4A P-MOSFET (Power-Path Auto Select),SOT-23-3,13.5,-38.0,0.0,Top
+Q2,2N7002 60V N-MOSFET (Backlight PWM Gate),SOT-23-3,11.0,27.0,0.0,Top
+R1A,5.1k Ohm 1% USB-C CC1 Pull-Down,SMD-0603,-7.0,-35.0,90.0,Top
+R1B,5.1k Ohm 1% USB-C CC2 Pull-Down,SMD-0603,5.5,-35.0,90.0,Top
+R2,100k Ohm 1% SY8089 Feedback Top,SMD-0603,-19.0,-27.5,0.0,Top
+R2A,100k Ohm 1% VBAT ADC Divider Top,SMD-0603,22.0,-37.5,0.0,Top
+R2B,100k Ohm 1% VBAT ADC Divider Bottom,SMD-0603,22.0,-40.0,0.0,Top
+R3,22k Ohm 1% SY8089 Feedback Bottom,SMD-0603,-19.0,-24.5,0.0,Top
+R4A,10k Ohm 1% ESP32-S3 EN Reset Pull-Up,SMD-0603,-26.0,8.0,0.0,Top
+R4B,10k Ohm 1% GPIO0 Boot Pull-Up,SMD-0603,28.0,-2.0,0.0,Top
+R4C,10k Ohm 1% GPIO45 Strapping Pull-Down,SMD-0603,13.5,14.5,0.0,Top
+R5A,4.7k Ohm 1% I2C SDA Pull-Up,SMD-0603,14.0,22.0,0.0,Top
+R5B,4.7k Ohm 1% I2C SCL Pull-Up,SMD-0603,14.0,19.0,0.0,Top
+R6,1.2k Ohm 1% TP4056 1A Charge PROG,SMD-0603,26.0,-29.0,0.0,Top
+R7,1k Ohm 1% Backlight MOSFET Gate Series,SMD-0603,11.0,30.5,0.0,Top
+R8,10k Ohm 1% Backlight MOSFET Gate Pull-Down,SMD-0603,15.0,30.5,0.0,Top
 SW1,Tactile Switch (EN/Reset),SMD-3x2mm,-26.0,0.0,0.0,Top
 SW2,Tactile Switch (Boot/GPIO0),SMD-3x2mm,28.0,-6.0,0.0,Top
-SW3,Right-Angle Switch (GPIO13 Profile),TH-6x6mm,0.0,-44.5,180.0,Top
+SW3,Right-Angle Tactile Switch (GPIO13 Profile/Reset),TH-6x6mm,0.0,-44.5,180.0,Top
 TP1,Capacitive Head Touch Sensor Pad,PAD-6mm,0.0,22.0,0.0,Top
 U1,ESP32-S3-WROOM-1-N16R8,SMD-41,0.0,6.0,0.0,Top
 U2,SY8089AAAC (5V 2A Sync Buck),SOT-23-5,-16.0,-32.0,0.0,Top
-U3,TP4056 1A Li-Ion Charger IC,ESOP-8,26.0,-24.0,0.0,Top
-U4,MAX98357AETE+T I2S Audio Amp,TQFN-16,-27.0,-22.0,0.0,Top
+U3,TP4056 1A Li-Ion CC/CV Charger IC,ESOP-8,26.0,-24.0,0.0,Top
+U4,MAX98357AETE+T 3.2W I2S Class-D Audio Amp,TQFN-16,-27.0,-22.0,0.0,Top

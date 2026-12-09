@@ -41,6 +41,7 @@ Aura1/
   docs/
     ASSEMBLY_GUIDE.md                     # Illustrated stage-by-stage assembly and J1-J12 harness manual
     DEMO_SCRIPT.md                        # 90-second live cue sheet, video storyboard, and booth SOP
+    SUBMISSION_CHECKLIST.md               # Final pre-submission QA matrix across CAD, PCB, and firmware
   hardware/
     circuit_architecture.md               # Complete electrical power and PCB design specification
     pcb/
@@ -408,7 +409,7 @@ AURA 1 uses the multi-zone Region of Interest (ROI) capabilities of the ST VL53L
 
 ## Bill of Materials and Real-World Manufacturing Budget (Rev 2.0 Reconciled)
 
-AURA 1 is designed to stay buildable for students and solo makers whether sourcing locally in **India (INR)** or ordering factory SMT + local modules in **Shenzhen / Huaqiangbei & JLCPCB/LCSC (RMB / USD)**. All Carrier PCB parts match the verified 39-row `hardware/pcb/jlcpcb_bom.csv` manifest (`84 INR = 1 USD`, `7.20 RMB = 1 USD` reference rates).
+AURA 1 is designed to stay buildable for students and solo makers whether sourcing locally in **India (INR)** or ordering factory SMT + local modules in **Shenzhen / Huaqiangbei & JLCPCB/LCSC (RMB / USD)**. All Carrier PCB parts match the verified 49-row `hardware/pcb/jlcpcb_bom.csv` and `jlcpcb_cpl.csv` manifests (`84 INR = 1 USD`, `7.20 RMB = 1 USD` reference rates).
 
 ### 1. 3D Printed Enclosure, Gimbals & Stand Kit (`15` STLs in `cad/`)
 - Total net print mass across all 15 `printready` STL files (chassis, skull, visor, cowling, diffuser, desk stand, demo collar, travel cradle, POST test jig): `~460g` Tough PLA / PETG (`~520g` with brims and supports).
@@ -416,7 +417,7 @@ AURA 1 is designed to stay buildable for students and solo makers whether sourci
 - **Commercial 3D Print Bureau:** `Rs 2,450 INR` (`$29.15 USD`) via Robu 3D / Think3D India / `120 RMB` (`$16.65 USD`) via JLC3DP Shenzhen.
 
 ### 2. Custom Rev 2.0 `98mm` Carrier PCB & Factory SMT (`hardware/pcb/`)
-- Generated from `hardware/pcb/aura_carrier_board_gerbers.zip`, `jlcpcb_bom.csv` (39 line items), and `jlcpcb_cpl.csv`.
+- Generated from `hardware/pcb/aura_carrier_board_gerbers.zip`, `jlcpcb_bom.csv` (49 line items), and `jlcpcb_cpl.csv`.
 - Includes soldered `ESP32-S3-WROOM-1-N16R8` (`C2913200`), `SY8089AAAC` 3.3V 2A buck (`C2837340`), `TP4056` charger (`C16581`), `AO3401A` power-path P-FET (`C15127`), `MAX98357AETE+T` Class-D amp (`C910544`), `USBLC6-2SC6` TVS (`C7519`), `SS34` (`C8678`), `2.0A` PTC fuse (`C182442`), `USB-C` (`C7416410`), `2.2uH` inductor (`C107297`), `470uF` cap (`C331393`), dual status LEDs, `SW1..SW3`, and headers `J2..J12`.
 - **Single-Unit Amortized Cost (5-board batch):** `Rs 1,260 INR` (`$15.00 USD` India DIY LCSC/local assembly) / `126 RMB` (`$17.50 USD` JLCPCB Econ PCBA + stencil share).
 
@@ -637,7 +638,7 @@ The complete electrical design and verified manufacturing files for the AURA 1 R
    - Circular 98.0mm diameter form factor seated directly inside the lower base chassis tub.
    - 4x M3 mounting hole pattern on a 64.0mm x 48.0mm grid matching standard PCB standoffs.
    - Fully routed 2-layer Rev 2.0 design passing Design Rule Check with 0 errors (`hardware/pcb/drc_report_final.txt`).
-   - Expanded 39-line-item JLCPCB factory SMT assembly files (`hardware/pcb/jlcpcb_bom.csv` & `jlcpcb_cpl.csv`): integrates `ESP32-S3-WROOM-1-N16R8`, `SY8089AAAC`, `TP4056` 1A Li-Ion charger, `AO3401A` P-MOSFET auto power-path selector, `MAX98357AETE+T` Class-D speaker amp, `USBLC6-2SC6` ESD TVS array, `SS34` Schottky, `2.0A` PTC fuse, GPIO 13 tactile calibration switch (`SW3`), dual lightpipe LEDs (`LED1/LED2`), and 10k GPIO 45 flash strapping protection.
+   - Expanded 49-line-item JLCPCB factory SMT assembly files (`hardware/pcb/jlcpcb_bom.csv` & `jlcpcb_cpl.csv` matched 1:1 to `aura_carrier_board.kicad_pcb`): integrates `ESP32-S3-WROOM-1-N16R8`, `SY8089AAAC`, `TP4056` 1A Li-Ion charger, `AO3401A` P-MOSFET auto power-path selector, `MAX98357AETE+T` Class-D speaker amp, `USBLC6-2SC6` ESD TVS array, `SS34` Schottky, `2.0A` PTC fuse, GPIO 13 tactile calibration switch (`SW3`), dual lightpipe LEDs (`LED1/LED2`), and 10k GPIO 45 flash strapping protection.
 
 2. Electrical Power, Signal Integrity, and Affection Tuning (`hardware/circuit_architecture.md`):
    - `AO3401A` P-MOSFET seamlessly switches between USB-C 5V VBUS (for continuous Maker Faire booth power while charging) and the 18650 cell (`<1us` switchover) without brownout resets.
@@ -708,7 +709,7 @@ For live Maker Faire Shenzhen booth operations and showcase filming, see [`docs/
 Tag `v1.0` marks the final pre-exhibition freeze for Hack Club Fallen and Maker Faire Shenzhen 2026 after a full repository verification pass:
 
 - **Firmware & Hardware Freeze:** All 21 C++ modular headers and `src/main.cpp` are frozen against `firmware/include/pin_map.h` (`GPIO 26..37` Octal PSRAM isolation enforced), with 100% pure ASCII encoding validated across every source file, KiCad source, Gerber/Excellon output, CSV BOM/CPL, and markdown doc.
-- **Complete Self-Contained Build Package:** Includes all 15 `printready` STL files in `cad/`, RS-274X Gerbers (`hardware/pcb/aura_carrier_board_gerbers.zip`), EasyEDA/KiCad sources (`hardware/pcb/aura_carrier_board_easyeda.zip`), mechanical clearance audit (`hardware/pcb/mechanical_clearance_report.md`), illustrated wiring guide (`docs/ASSEMBLY_GUIDE.md`), reconciled India/Shenzhen BOM, and live booth cue sheet (`docs/DEMO_SCRIPT.md`).
+- **Complete Self-Contained Build Package:** Includes all 15 `printready` STL files in `cad/`, RS-274X Gerbers (`hardware/pcb/aura_carrier_board_gerbers.zip`), EasyEDA/KiCad sources (`hardware/pcb/aura_carrier_board_easyeda.zip`), 49-part reconciled `jlcpcb_bom.csv`/`jlcpcb_cpl.csv`, mechanical clearance audit (`hardware/pcb/mechanical_clearance_report.md`), illustrated wiring guide (`docs/ASSEMBLY_GUIDE.md`), reconciled India/Shenzhen BOM, live booth cue sheet (`docs/DEMO_SCRIPT.md`), and pre-submission QA matrix (`docs/SUBMISSION_CHECKLIST.md`).
 
 ![AURA-1 v1.0 Final Release Showcase](images/aura_day30_1_v1_release_hero_color.png)
 
