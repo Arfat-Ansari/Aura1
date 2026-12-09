@@ -1,16 +1,16 @@
-Part,What it's for,Qty,Price,Link,Store
-Custom 98mm 2-Layer Carrier PCB + SMT Assembly (5-pc JLCPCB batch + ESP32-S3-WROOM-1-N16R8 + SY8089 + TP4056 + MAX98357A + passives),"Main circular controller motherboard with power management, ESD protection, audio amp, and connectors",1,18.50,https://jlcpcb.com/,JLCPCB
-GC9A01 1.28-inch 240x240 Round IPS LCD Display Module,Animated left and right digital eyes running over SPI2 and SPI3,2,2.85,https://www.aliexpress.com/w/wholesale-GC9A01-1.28-IPS-LCD.html,AliExpress
-TowerPro MG90S Metal Gear Micro Servo,"3-DOF neck pan, pitch, and roll actuation",3,1.95,https://www.aliexpress.com/w/wholesale-MG90S-metal-gear-servo.html,AliExpress
-ST VL53L1X Time-of-Flight Laser Ranging Module,Forehead optical proximity tracking and multi-zone swipe gestures,1,2.40,https://www.lcsc.com/search?q=VL53L1X,LCSC
-INMP441 I2S Digital MEMS Microphone Breakout,Stereo directional sound localization across head temples,2,1.10,https://www.aliexpress.com/w/wholesale-INMP441-I2S-microphone.html,AliExpress
-AS5600 12-Bit Magnetic Rotary Encoder Module,Neck turntable closed-loop pan angle feedback over I2C,1,1.15,https://www.aliexpress.com/w/wholesale-AS5600-magnetic-encoder.html,AliExpress
-QMI8658C 6-Axis IMU Breakout Module,Desktop tilt and knock detection over I2C,1,1.65,https://www.lcsc.com/search?q=QMI8658C,LCSC
-12-LED WS2812B 5050 RGB Ring,360-degree animated neck emotion halo lighting,1,1.20,https://www.aliexpress.com/w/wholesale-WS2812B-12-LED-ring.html,AliExpress
-28mm 4-Ohm 2W/3W Round Micro Speaker,Base enclosure audio output for chirps and 25Hz purr,1,0.95,https://www.aliexpress.com/w/wholesale-28mm-4-ohm-speaker.html,AliExpress
-18650 3.7V 3000mAh Protected Li-Ion Rechargeable Cell + JST-PH Lead,Untethered internal battery runtime inside chassis cradle,1,3.20,https://www.aliexpress.com/w/wholesale-18650-3000mAh-protected-battery.html,AliExpress
-608ZZ Deep Groove Steel Ball Bearing (8x22x7mm),Zero-load central neck rotation turntable bearing,1,0.75,https://www.aliexpress.com/w/wholesale-608ZZ-bearing.html,AliExpress
-M2 Brass Ball Linkage Tie Rods + 2mm Carbon Fiber Pushrod Set,Slop-free spherical pushrod linkages from MG90S horns to skull,1,2.10,https://www.aliexpress.com/w/wholesale-M2-ball-link-pushrod.html,AliExpress
-M3 Brass Hex Standoffs + M2/M3/M4 Screws + N52 Neodymium Magnets Kit,"Mounting PCB standoffs, strain clamp, demo collar, and snap-on magnetic visor/hatch",1,2.90,https://www.aliexpress.com/w/wholesale-M3-brass-standoff-assortment.html,AliExpress
-22/28 AWG Silicone Wire Assortment + 2.54mm Dupont/JST Connectors + Copper Foil Tape,Flexible neck wire harness through 608ZZ bore and crown touch pad electrode,1,2.30,https://www.aliexpress.com/w/wholesale-28AWG-silicone-wire-kit.html,AliExpress
-PETG / Tough PLA 3D Printer Filament (1kg Spool),"All 15 print-ready STL chassis, skull, visor, cowling, diffuser, and booth stands (~460g net)",1,9.50,https://www.aliexpress.com/w/wholesale-eSUN-PLA-Plus-1kg.html,AliExpress
+Item,Description,Quantity,Unit Price (USD),Total Price (USD),Vendor,Product Link
+Custom 98mm 2-Layer Carrier PCB + SMT Parts (5-pc JLCPCB batch + ESP32-S3 + SY8089 + TP4056 + MAX98357A + passives),"Custom designed 98mm circular motherboard with buck stage, ESD clamping, class-D amp, and headers",1,18.50,18.50,JLCPCB,https://jlcpcb.com/
+GC9A01 1.28-inch 240x240 Round IPS LCD Screen,Raw circular IPS LCD panel driven over SPI2 and SPI3 for animated eyes,2,2.85,5.70,AliExpress,https://www.aliexpress.com/w/wholesale-GC9A01-1.28-IPS-LCD.html
+TowerPro MG90S Metal Gear Micro Servo,"3-DOF neck pan, pitch, and roll actuation",3,1.95,5.85,AliExpress,https://www.aliexpress.com/w/wholesale-MG90S-metal-gear-servo.html
+ST VL53L1X Time-of-Flight Laser Ranging Sensor,Forehead optical proximity tracking and multi-zone hand swipe sensing,1,2.40,2.40,LCSC,https://www.lcsc.com/search?q=VL53L1X
+INMP441 I2S Digital MEMS Microphone Sensor,Stereo acoustic sensor pair for directional sound localization,2,1.10,2.20,AliExpress,https://www.aliexpress.com/w/wholesale-INMP441-I2S-microphone.html
+AS5600 12-Bit Magnetic Rotary Sensor,Closed-loop turntable pan angle feedback over I2C,1,1.15,1.15,AliExpress,https://www.aliexpress.com/w/wholesale-AS5600-magnetic-encoder.html
+QMI8658C 6-Axis IMU Sensor,Desktop tilt and knock detection over I2C,1,1.65,1.65,LCSC,https://www.lcsc.com/search?q=QMI8658C
+12-LED WS2812B 5050 RGB Ring,360-degree animated neck emotion halo under frosted diffuser,1,1.20,1.20,AliExpress,https://www.aliexpress.com/w/wholesale-WS2812B-12-LED-ring.html
+28mm 4-Ohm 2W/3W Round Micro Speaker,Base enclosure audio output for chirps and 25Hz purr,1,0.95,0.95,AliExpress,https://www.aliexpress.com/w/wholesale-28mm-4-ohm-speaker.html
+18650 3.7V 3000mAh Protected Li-Ion Battery Cell,Untethered internal power runtime inside base battery cradle,1,3.20,3.20,AliExpress,https://www.aliexpress.com/w/wholesale-18650-3000mAh-protected-battery.html
+608ZZ Deep Groove Steel Ball Bearing (8x22x7mm),Zero-load central neck rotation turntable bearing,1,0.75,0.75,AliExpress,https://www.aliexpress.com/w/wholesale-608ZZ-bearing.html
+M2 Brass Ball Linkage Tie Rods + 2mm Carbon Fiber Pushrod Set,Zero-slop spherical pushrod linkages from MG90S horns to skull,1,2.10,2.10,AliExpress,https://www.aliexpress.com/w/wholesale-M2-ball-link-pushrod.html
+M3 Brass Hex Standoffs + M2/M3/M4 Screws + N52 Magnets Kit,"PCB standoff mounting, strain clamp, demo collar, and snap-on visor/hatch magnets",1,2.90,2.90,AliExpress,https://www.aliexpress.com/w/wholesale-M3-brass-standoff-assortment.html
+22/28 AWG Silicone Wire + 2.54mm JST/Dupont Headers + Copper Foil,Flexible neck wire harness through 608ZZ bore and crown capacitive foil pad,1,2.30,2.30,AliExpress,https://www.aliexpress.com/w/wholesale-28AWG-silicone-wire-kit.html
+PETG / Tough PLA 3D Printer Filament (1kg Spool),"All 15 custom enclosure, gimbal, visor, diffuser, and booth stand parts",1,9.50,9.50,AliExpress,https://www.aliexpress.com/w/wholesale-eSUN-PLA-Plus-1kg.html
